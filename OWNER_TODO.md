@@ -13,7 +13,7 @@ Things only you (the owner) can do or decide. Nothing here blocks development; t
 ## Orders and email
 
 - [ ] Create a **Resend** account (or tell us your preferred email provider) and verify a sending domain once you have one. Until then, order emails only appear in the server log.
-- [ ] Choose the inbox that receives **order notifications and contact messages** (`ORDER_NOTIFY_EMAIL`).
+- [ ] Choose the inbox that receives **order notifications and contact messages** (`ORDER_NOTIFY_EMAIL`, or simply fill in the email in Site settings). Contact messages are also always saved in **Admin → Shop → Messages**, so check there until email is set up.
 - [ ] Optional: a free **Cloudflare Turnstile** key, if spam ever gets past the built-in checks.
 - [ ] Try the full flow on your phone: add to cart → order form → success page → "Open Viber" / "Copy order summary".
 - [ ] Decide your routine for **cancelled orders** (cancelling puts the stock back automatically, once) and for **data deletion requests** (each order has an "Anonymise personal data" checkbox).
@@ -25,6 +25,9 @@ Things only you (the owner) can do or decide. Nothing here blocks development; t
 
 ## Products and prices (Admin → Kits)
 
+- [ ] **Delete the "Test kutija" kit** (created while trying the admin, English fields only), or fill in its Macedonian fields.
+- [ ] Fill in the **Macedonian** fields first when adding a kit (switch the language at the top of the edit screen). The admin will not publish a kit without a Macedonian name.
+- [ ] Tick **"Featured / Најпопуларна"** on one kit at most, so the badge means something (today 3 of 4 have it).
 - [ ] Decide the launch range (1–3 kits). Replace the three **sample kits** (Mini catapult, Hydraulic arm, Gear machine), or edit them into real ones and **untick "isPlaceholder"**.
 - [ ] **Prices** in MKD. Empty = "Price coming soon" on the site.
 - [ ] **Batch sizes / stock** (`stockTotal`, `stockRemaining`). The sample "14 of 20" is not real.

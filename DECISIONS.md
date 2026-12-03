@@ -188,6 +188,34 @@ Short log of non-obvious choices and why. Newest at the bottom of each milestone
 - **"North Macedonia" → "Macedonia"** everywhere, at the owner's request: site text (`common.madeIn`, the hero sticker), the share image, the seeded shipping page (seed file and the existing database page, re-saved through Payload so its cache cleared), and the project docs.
 - **Refreshing the home page** used to restore the old scroll position (the browser's default), which with the pinned hero looks like "one section down", and skipped the intro (shown once per tab). Now a **reload** of the home page starts at the top and shows the intro again; in-site navigation back to home still does not replay it. The inline preloader script detects `performance.getEntriesByType('navigation')[0].type === 'reload'`, switches `history.scrollRestoration` to manual and scrolls to the top (again on `load`, because the browser restores late). A reload with a #section in the URL keeps its jump.
 
+## QA review fixes (2026-12-03)
+
+Full review in `docs/QA_REPORT.md`.
+- **Client IP for rate limits:** read only what the hosting proxy adds. `CLIENT_IP_HEADER` (a header the host sets itself), else X-Forwarded-For counted `TRUSTED_PROXY_HOPS` entries from the right (default 1). The first entry is whatever the visitor sent, so it was spoofable. Set both at deploy.
+- **Form tokens are single-use** once they have created an order or sent a message. They are marked only after success, so a visitor can fix a mistake and resend. Kept in memory, like the rate limiter. A replay gets `expired` ("refresh the page").
+- **At most 3 orders per phone number per hour:** stops one script from draining a small batch through many addresses.
+- **Contact messages are saved** in a new admin-only collection (Shop → Messages, migration `contact_messages`) before any email. Email is best-effort, so a missing or failing email loses nothing.
+  - Order and contact notifications go to `ORDER_NOTIFY_EMAIL`, else the Site settings email.
+  - Startup warns if Resend has no from-address, or if production has no Resend at all.
+- **Locales fall back to each other on the public site:** every public read passes `fallbackLocale` set to the other language, so an empty Macedonian field shows the English text instead of a blank title or link. The admin still shows empty fields as empty.
+  - A kit cannot be **published** without a Macedonian name when edited in English. Admin edits only: the order route and the seed are never blocked.
+  - The hook reads the Macedonian version **without passing `req`**. The local API sets `req.locale` on the request it is given, and a first version that passed it wrote the English edit into the Macedonian fields. The e2e test caught it before it shipped.
+- **First-visit intro:** time-based progress (it was per frame, so slow phones took about 12 s), 1.2 s minimum, 2.5 s cap, and a shorter close.
+- **Main cause of the slow intro: a 2.4 s main-thread freeze** on every home load, found by profiling.
+  - The marble track sampled its 9000 px SVG path with `getPointAtLength()` about 1500 times. Chrome re-walks the path from the start on each call, so the cost grows with the square of the length.
+  - The track is now sampled from the Bézier maths directly (`samplePath`, linear time, unit-tested), about 0.1 s.
+  - Intro until the page is usable: desktop 6.9 → 3.4 s, phone with 4× slower CPU 12 → 4.5 s.
+- **SEO:**
+  - The title template comes after the shared metadata, which used to overwrite it.
+  - Every page shares a branded image: `/og.png`, a static route handler, replaces the segment `opengraph-image`, which child pages with their own openGraph did not inherit.
+  - CMS pages get an excerpt as their description when none is set.
+  - Product JSON-LD uses absolute image URLs.
+  - The 404 page has its own title, a React-hoisted `<title>`, because a nested not-found cannot export metadata.
+- **Order sticker:**
+  - Hidden on the order pages.
+  - Steps aside (fades, `inert`) while an element marked `data-sticker-avoid` is in the lower 45% of the screen: hero facts and buttons, a kit's price and buy column, the footer.
+- **Cart:** lines for kits that no longer exist are dropped, and quantities are clamped to the current per-line maximum after the cart loads.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.
