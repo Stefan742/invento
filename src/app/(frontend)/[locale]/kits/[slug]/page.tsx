@@ -14,7 +14,7 @@ import { getAvailability } from '@/lib/availability'
 import { contactLinks } from '@/lib/contact'
 import { getKitBySlug, getKits, getSiteSettings } from '@/lib/data'
 import { mediaList, resolveImage } from '@/lib/media'
-import { absoluteUrl, buildMetadata, jsonLd } from '@/lib/seo'
+import { absoluteAssetUrl, absoluteUrl, buildMetadata, jsonLd } from '@/lib/seo'
 import type { Media } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
@@ -80,7 +80,7 @@ export default async function KitPage({ params }: Props) {
     description: kit.shortDescription || undefined,
     brand: { '@type': 'Brand', name: 'INVENTO' },
     url: absoluteUrl(locale, `/kits/${kit.slug}`),
-    ...(photos[0] ? { image: photos.map((p) => p.src) } : {}),
+    ...(photos[0] ? { image: photos.map((p) => absoluteAssetUrl(p.src)) } : {}),
     // Offers only when a price exists (never invent one).
     ...(typeof kit.priceMKD === 'number'
       ? {
@@ -125,7 +125,8 @@ export default async function KitPage({ params }: Props) {
           )}
         </div>
 
-        <div className="space-y-6">
+        {/* Price, stock and "Add to cart": the floating order sticker steps aside while this is low on screen. */}
+        <div className="space-y-6" data-sticker-avoid>
           <h1 className="display text-[clamp(3rem,9vw,6.5rem)]">{kit.title}</h1>
           {kit.shortDescription ? <p className="text-xl font-medium">{kit.shortDescription}</p> : null}
           <KitPrice kit={kit} locale={locale} className="text-3xl" />

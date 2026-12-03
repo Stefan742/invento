@@ -1,11 +1,16 @@
 import { ImageResponse } from 'next/og'
 
-// Default branded share image (Latin text only: the built-in OG font has no Cyrillic).
-export const size = { width: 1200, height: 630 }
-export const contentType = 'image/png'
-export const alt = 'INVENTO: Build. Discover. Create.'
+/**
+ * Default branded share image at a stable URL (/og.png), used by every page that has no image
+ * of its own. (A segment's opengraph-image file is not inherited by child pages that set their
+ * own openGraph, so most pages had no preview at all.) Latin text only: the built-in OG font has
+ * no Cyrillic.
+ */
+export const dynamic = 'force-static'
 
-export default function OgImage() {
+const size = { width: 1200, height: 630 }
+
+export function GET() {
   return new ImageResponse(
     (
       <div

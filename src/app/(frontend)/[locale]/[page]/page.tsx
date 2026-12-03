@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { PAGE_SLUGS, type PageSlug } from '@/collections/Pages'
 import type { Locale } from '@/i18n/routing'
 import { getPage } from '@/lib/data'
-import { buildMetadata } from '@/lib/seo'
+import { buildMetadata, richTextExcerpt } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: Locale; page: string }> }
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/${page}`,
     title: doc.seo?.title || doc.title,
-    description: doc.seo?.description,
+    description: doc.seo?.description || richTextExcerpt(doc.content),
   })
 }
 

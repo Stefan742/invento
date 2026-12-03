@@ -47,7 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = settings.siteDescription || t('defaultDescription')
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: t('defaultTitle'), template: '%s · INVENTO' },
     description,
     applicationName: 'INVENTO',
     ...buildMetadata({
@@ -56,6 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       image: og ? { url: og.src, width: og.width, height: og.height, alt: og.alt } : null,
     }),
+    // After the spread: buildMetadata's plain title would otherwise replace the template.
+    title: { default: t('defaultTitle'), template: '%s · INVENTO' },
   }
 }
 
