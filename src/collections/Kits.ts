@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../access'
 import { isPlaceholderField, seoField, sortOrderField } from '../fields/seo'
+import { requireMacedonianName } from '../hooks/kits'
 import { revalidateCollection, revalidateCollectionDelete } from '../hooks/revalidate'
 import { slugify } from '../lib/slug'
 
@@ -25,6 +26,7 @@ export const Kits: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeChange: [requireMacedonianName],
     afterChange: [revalidateCollection('kits')],
     afterDelete: [revalidateCollectionDelete('kits')],
   },
@@ -41,7 +43,10 @@ export const Kits: CollectionConfig = {
               required: true,
               localized: true,
               maxLength: 80,
-              admin: { description: 'Kit name, e.g. "Mini catapult". / Име на кутијата.' },
+              admin: {
+                description:
+                  'Kit name, e.g. "Mini catapult". Macedonian first: a kit cannot be published without it. / Име на кутијата. Прво на македонски: без него кутијата не може да се објави.',
+              },
             },
             {
               name: 'shortDescription',

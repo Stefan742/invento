@@ -64,6 +64,8 @@ export async function createOrder(payload: Payload, data: OrderData): Promise<Cr
         collection: 'kits',
         id: line.kitId,
         locale: data.locale,
+        // the order line needs a name even if this language was left empty
+        fallbackLocale: data.locale === 'mk' ? 'en' : 'mk',
         depth: 0,
         draft: false,
         req,

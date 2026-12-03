@@ -18,6 +18,13 @@ const payload = () => getPayload({ config })
  * - `overrideAccess: false` applies the public access rules (published only),
  * - results are cached under tags that Payload hooks expire on every admin edit.
  */
+/**
+ * An empty field in one language shows the other language's text instead of nothing (e.g. a kit
+ * whose Macedonian name was never filled in). Set per public read, so the admin keeps showing
+ * truly empty fields as empty.
+ */
+const otherLocale = (locale: Locale): Locale => (locale === 'mk' ? 'en' : 'mk')
+
 function cached<A extends unknown[], R>(
   key: string,
   tags: CacheTag[],
@@ -30,7 +37,7 @@ export const getSiteSettings = cached(
   'site-settings',
   ['site-settings', 'media'],
   async (locale: Locale): Promise<SiteSetting> =>
-    (await payload()).findGlobal({ slug: 'site-settings', locale, depth: 1, overrideAccess: false }),
+    (await payload()).findGlobal({ slug: 'site-settings', locale, fallbackLocale: otherLocale(locale), depth: 1, overrideAccess: false }),
 )
 
 export const getHomePage = cached(
@@ -40,6 +47,7 @@ export const getHomePage = cached(
     (await payload()).findGlobal({
       slug: 'home-page',
       locale,
+      fallbackLocale: otherLocale(locale),
       depth: 2,
       draft: false,
       overrideAccess: false,
@@ -52,6 +60,7 @@ const getKitsRaw = cached('kits', ['kits', 'media'], async (locale: Locale): Pro
   ).find({
     collection: 'kits',
     locale,
+    fallbackLocale: otherLocale(locale),
     depth: 1,
     limit: 100,
     sort: ['sortOrder', 'createdAt'],
@@ -74,6 +83,7 @@ const getKitBySlugRaw = cached(
     ).find({
       collection: 'kits',
       locale,
+      fallbackLocale: otherLocale(locale),
       depth: 1,
       limit: 1,
       where: { slug: { equals: slug } },
@@ -105,6 +115,7 @@ export const getFaqs = cached('faqs', ['faqs'], async (locale: Locale): Promise<
   ).find({
     collection: 'faqs',
     locale,
+    fallbackLocale: otherLocale(locale),
     depth: 0,
     limit: 200,
     sort: ['sortOrder', 'createdAt'],
@@ -122,6 +133,7 @@ const getTestimonialsRaw = cached(
     ).find({
       collection: 'testimonials',
       locale,
+      fallbackLocale: otherLocale(locale),
       depth: 0,
       limit: 50,
       sort: ['sortOrder', '-createdAt'],
@@ -144,6 +156,7 @@ const getBuildsRaw = cached(
     ).find({
       collection: 'builds',
       locale,
+      fallbackLocale: otherLocale(locale),
       depth: 1,
       limit: 60,
       sort: ['sortOrder', '-createdAt'],
@@ -168,6 +181,7 @@ export const getPage = cached(
     ).find({
       collection: 'pages',
       locale,
+      fallbackLocale: otherLocale(locale),
       depth: 1,
       limit: 1,
       where: { slug: { equals: slug } },
