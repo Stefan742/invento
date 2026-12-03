@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 
 import { Builds } from './collections/Builds'
 import { FAQs } from './collections/FAQs'
+import { ContactMessages } from './collections/ContactMessages'
 import { Kits } from './collections/Kits'
 import { MAX_UPLOAD_BYTES, Media } from './collections/Media'
 import { Orders } from './collections/Orders'
@@ -22,6 +23,14 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 // Without RESEND_API_KEY (local dev) Payload writes emails to the console instead of sending them.
+if (process.env.RESEND_API_KEY && !process.env.EMAIL_FROM_ADDRESS) {
+  console.warn(
+    '[email] RESEND_API_KEY is set but EMAIL_FROM_ADDRESS is not: emails would come from orders@example.com and be rejected. Set EMAIL_FROM_ADDRESS to an address on your verified domain.',
+  )
+}
+if (process.env.NODE_ENV === 'production' && !process.env.RESEND_API_KEY) {
+  console.warn('[email] RESEND_API_KEY is not set: no emails are sent (orders and messages are still saved in the admin).')
+}
 const email = process.env.RESEND_API_KEY
   ? resendAdapter({
       apiKey: process.env.RESEND_API_KEY,
@@ -38,7 +47,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
   },
   // Collection order defines the order inside each admin nav group.
-  collections: [Kits, Orders, Pages, FAQs, Testimonials, Builds, Media, Users],
+  collections: [Kits, Orders, ContactMessages, Pages, FAQs, Testimonials, Builds, Media, Users],
   globals: [HomePage, SiteSettings],
   localization: {
     locales: [

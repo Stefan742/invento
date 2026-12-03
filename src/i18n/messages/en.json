@@ -158,6 +158,7 @@
   },
   "notFound": {
     "title": "OOPS!",
+    "metaTitle": "Page not found",
     "body": "The marble rolled off the track. This page doesn't exist.",
     "cta": "Back to home"
   },
@@ -220,6 +221,7 @@
       "tooLong": "This is too long.",
       "phone": "Please enter a valid phone number.",
       "email": "Please enter a valid email.",
+      "emailNeeded": "Add your email, or pick Viber or a phone call.",
       "consent": "We need your consent.",
       "quantity": "Invalid quantity.",
       "cartEmpty": "Your cart is empty.",

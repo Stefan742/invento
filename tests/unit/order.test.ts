@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkFormToken, issueFormToken, rateLimit } from '@/lib/antispam'
+import { checkFormToken, clientIp, isTokenUsed, issueFormToken, markTokenUsed, rateLimit } from '@/lib/antispam'
 import {
   checkStock,
   computeTotals,
@@ -33,8 +33,18 @@ describe('order schema', () => {
   it('requires consent, name, phone, city, address', () => {
     const r = orderSchema().safeParse({ ...valid, privacyConsent: false, customerName: '', city: '', address: '', phone: '' })
     expect(r.success).toBe(false)
-    const codes = Object.fromEntries((r.error?.issues ?? []).map((i) => [i.path[0], i.message]))
-    expect(codes).toMatchObject({ privacyConsent: 'consent', customerName: 'tooShort', city: 'required', address: 'required', phone: 'required' })
+    // first issue per field, as the server and the form show it
+    const codes: Record<string, string> = {}
+    for (const i of r.error?.issues ?? []) codes[String(i.path[0])] ??= i.message
+    expect(codes).toMatchObject({ privacyConsent: 'consent', customerName: 'required', city: 'required', address: 'required', phone: 'required' })
+    const short = orderSchema().safeParse({ ...valid, customerName: 'A' })
+    expect(short.error?.issues[0].message).toBe('tooShort')
+  })
+
+  it('needs an email address when "contact me by email" is chosen', () => {
+    const r = orderSchema().safeParse({ ...valid, preferredContact: 'email', email: '' })
+    expect(r.error?.issues.map((i) => [i.path[0], i.message])).toEqual([['email', 'emailNeeded']])
+    expect(orderSchema().safeParse({ ...valid, preferredContact: 'email', email: 'a@b.mk' }).success).toBe(true)
   })
 
   it('rejects bad phone and email', () => {
@@ -152,5 +162,23 @@ describe('anti-spam', () => {
     for (let i = 0; i < 5; i++) expect(rateLimit(key, 5, 600_000, now)).toBe(true)
     expect(rateLimit(key, 5, 600_000, now)).toBe(false)
     expect(rateLimit(key, 5, 600_000, now + 600_001)).toBe(true)
+  })
+  it('form tokens are single-use once marked', () => {
+    const token = issueFormToken(1_000)
+    expect(isTokenUsed(token, 2_000)).toBe(false)
+    markTokenUsed(token, 2_000)
+    expect(isTokenUsed(token, 3_000)).toBe(true)
+    expect(isTokenUsed(token, 2_000 + 7 * 60 * 60 * 1000)).toBe(false) // forgotten after the token expires
+  })
+  it('client IP comes from the proxy, not from what the visitor sends', () => {
+    const h = (o: Record<string, string>) => new Headers(o)
+    // one proxy appends the real address: the visitor's own value is ignored
+    expect(clientIp(h({ 'x-forwarded-for': '6.6.6.6, 1.2.3.4' }), {})).toBe('1.2.3.4')
+    expect(clientIp(h({ 'x-forwarded-for': '1.2.3.4' }), {})).toBe('1.2.3.4')
+    // two proxies (e.g. Cloudflare in front of the host)
+    expect(clientIp(h({ 'x-forwarded-for': '6.6.6.6, 1.2.3.4, 10.0.0.1' }), { TRUSTED_PROXY_HOPS: '2' })).toBe('1.2.3.4')
+    // a header the host sets itself wins
+    expect(clientIp(h({ 'x-forwarded-for': '6.6.6.6', 'cf-connecting-ip': '1.2.3.4' }), { CLIENT_IP_HEADER: 'CF-Connecting-IP' })).toBe('1.2.3.4')
+    expect(clientIp(h({}), {})).toBe('unknown')
   })
 })

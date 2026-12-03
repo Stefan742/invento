@@ -8,6 +8,9 @@ test.describe.configure({ mode: 'serial' })
 
 const fakeIp = () => `10.${(Math.random() * 255) | 0}.${(Math.random() * 255) | 0}.${(Math.random() * 255) | 0}`
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+// A fresh Macedonian mobile number per order: the server limits orders per phone number.
+const fakePhone = () => `07${(Math.random() * 9) | 0} ${String((Math.random() * 1e6) | 0).padStart(6, '0').replace(/(\d{3})(\d{3})/, '$1 $2')}`
+const e164 = (phone: string) => `+389${phone.replace(/\D/g, '').slice(1)}`
 
 let jwt = ''
 const auth = () => ({ Authorization: `JWT ${jwt}` })
@@ -53,7 +56,7 @@ const customer = {
 }
 
 async function postOrder(request: APIRequestContext, body: Record<string, unknown>, ip = fakeIp()) {
-  return request.post('/api/order', { data: { ...customer, ...body }, headers: { 'x-forwarded-for': ip } })
+  return request.post('/api/order', { data: { ...customer, phone: fakePhone(), ...body }, headers: { 'x-forwarded-for': ip } })
 }
 
 test.beforeAll(async ({ request }) => {
@@ -89,8 +92,9 @@ for (const locale of ['mk', 'en'] as const) {
 
     await expect(page).toHaveURL(new RegExp(`/${locale}/order$`))
     const L = locale === 'mk'
+    const phone = fakePhone()
     await page.getByLabel(L ? 'Име и презиме' : 'Full name').fill(`E2E ${locale}`)
-    await page.getByLabel(L ? 'Телефон (Viber)' : 'Phone (Viber)').fill('070 123 456')
+    await page.getByLabel(L ? 'Телефон (Viber)' : 'Phone (Viber)').fill(phone)
     await page.getByLabel(L ? /^Град/ : /^City/).fill('Скопје')
     await page.getByLabel(L ? 'Адреса за достава' : 'Delivery address').fill('E2E 1')
     await page.getByRole('checkbox').check()
@@ -101,7 +105,7 @@ for (const locale of ['mk', 'en'] as const) {
     const ref = await page.locator('[data-order-ref]').innerText()
     expect(ref).toMatch(/^INV-\d{4,}$/)
     // No personal data on the success page.
-    await expect(page.locator('main')).not.toContainText('070 123 456')
+    await expect(page.locator('main')).not.toContainText(phone)
     await expect(page.locator('main')).not.toContainText('E2E 1')
     // Cart is cleared.
     await expect(page.locator('[data-cart-button]')).toHaveAccessibleName(/(Празна кошничка|Empty cart)/)
@@ -112,7 +116,7 @@ for (const locale of ['mk', 'en'] as const) {
     expect(doc.items[0].quantity).toBe(2)
     expect(doc.items[0].priceSnapshot).toBe(1200)
     expect(doc.subtotal).toBe(2400)
-    expect(doc.phone).toBe('+38970123456')
+    expect(doc.phone).toBe(e164(phone))
   })
 }
 
@@ -172,6 +176,33 @@ test('rate limit: the 6th request from one IP within 10 minutes is refused', asy
   expect(statuses[5]).toBe(429)
 })
 
+test('a form token places one order only (no replay)', async ({ request }) => {
+  const token = await formToken(request)
+  await wait(3200)
+  const body = { formToken: token, items: [{ kitId: kits['e2e-free'], quantity: 1 }] }
+  expect((await postOrder(request, body)).status()).toBe(201)
+  const replay = await postOrder(request, body)
+  expect(replay.status()).toBe(400)
+  expect((await replay.json()).code).toBe('expired')
+})
+
+test('one phone number cannot place more than 3 orders an hour', async ({ request }) => {
+  const phone = fakePhone()
+  const tokens = await Promise.all([0, 1, 2, 3].map(() => formToken(request)))
+  await wait(3200)
+  const statuses: number[] = []
+  for (const t of tokens) statuses.push((await postOrder(request, { formToken: t, phone, items: [{ kitId: kits['e2e-free'], quantity: 1 }] })).status())
+  expect(statuses).toEqual([201, 201, 201, 429])
+})
+
+test('a spoofed X-Forwarded-For does not reset the per-IP limit behind one proxy', async ({ request }) => {
+  // Behind one proxy the real address is the LAST entry; the visitor controls the ones before it.
+  const real = fakeIp()
+  const statuses: number[] = []
+  for (let i = 0; i < 6; i++) statuses.push((await postOrder(request, { items: [] }, `${fakeIp()}, ${real}`)).status())
+  expect(statuses[5]).toBe(429)
+})
+
 test('paused orders: form replaced, server refuses, kit pages stay visible', async ({ page, request }) => {
   const token = await formToken(request)
   await setOrdersOpen(request, false)
@@ -212,7 +243,7 @@ test('order and success pages pass axe (WCAG 2.2 AA, no serious issues)', async 
   await expect(page).toHaveURL(/\/mk\/order$/)
   expect(await scan(), 'order page').toEqual([])
   await page.getByLabel('Име и презиме').fill('E2E axe')
-  await page.getByLabel('Телефон (Viber)').fill('070 123 456')
+  await page.getByLabel('Телефон (Viber)').fill(fakePhone())
   await page.getByLabel(/^Град/).fill('Скопје')
   await page.getByLabel('Адреса за достава').fill('E2E 1')
   await page.getByRole('checkbox').check()
@@ -240,4 +271,58 @@ test('contact form rejects honeypot and instant submissions', async ({ request }
   await wait(3200)
   const bot = await request.post('/api/contact', { data: { ...base, formToken: token, website: 'x' }, headers: { 'x-forwarded-for': fakeIp() } })
   expect((await bot.json()).code).toBe('spam')
+})
+
+test('contact messages are saved in the admin even without email set up', async ({ request }) => {
+  const token = await formToken(request, '/mk/contact')
+  await wait(3200)
+  const message = `E2E message ${Date.now()}`
+  const res = await request.post('/api/contact', {
+    data: { name: 'E2E Contact', contact: '070 123 456', message, formToken: token, locale: 'mk' },
+    headers: { 'x-forwarded-for': fakeIp() },
+  })
+  expect(res.status(), await res.text()).toBe(200)
+  // the same form cannot send twice
+  const again = await request.post('/api/contact', {
+    data: { name: 'E2E Contact', contact: '070 123 456', message, formToken: token },
+    headers: { 'x-forwarded-for': fakeIp() },
+  })
+  expect((await again.json()).code).toBe('expired')
+
+  const stored = await request.get(`/api/contact-messages?where[message][equals]=${encodeURIComponent(message)}`, { headers: auth() })
+  const docs = (await stored.json()).docs
+  expect(docs).toHaveLength(1)
+  expect(docs[0]).toMatchObject({ name: 'E2E Contact', status: 'new', locale: 'mk' })
+  for (const d of docs) await request.delete(`/api/contact-messages/${d.id}`, { headers: auth() })
+  // and the public cannot read them
+  expect((await request.get('/api/contact-messages')).status()).toBe(403)
+})
+
+test('a kit cannot be published without a Macedonian name', async ({ request }) => {
+  const old = await request.get('/api/kits?where[slug][equals]=e2e-english-only&draft=true', { headers: auth() })
+  for (const d of (await old.json()).docs ?? []) await request.delete(`/api/kits/${d.id}`, { headers: auth() })
+  const res = await request.post('/api/kits?locale=en', {
+    headers: auth(),
+    data: { slug: 'e2e-english-only', title: 'English only', _status: 'published', isPlaceholder: false },
+  })
+  expect(res.status()).toBe(400)
+  expect(await res.text()).toContain('Macedonian')
+  // as a draft it is fine; publishing it later in English is still refused
+  const draft = await request.post('/api/kits?locale=en&draft=true', {
+    headers: auth(),
+    data: { slug: 'e2e-english-only', title: 'English only', _status: 'draft', isPlaceholder: false },
+  })
+  expect(draft.ok(), await draft.text()).toBeTruthy()
+  const id = (await draft.json()).doc.id as number
+  kits['e2e-english-only'] = id
+  const publish = await request.patch(`/api/kits/${id}?locale=en`, { headers: auth(), data: { _status: 'published' } })
+  expect(publish.status()).toBe(400)
+  // once the Macedonian name is there, it publishes
+  const mk = await request.patch(`/api/kits/${id}?locale=mk`, { headers: auth(), data: { title: 'Само англиски', _status: 'published' } })
+  expect(mk.ok(), await mk.text()).toBeTruthy()
+  // an English edit must never land in the Macedonian fields
+  const en = await request.patch(`/api/kits/${id}?locale=en`, { headers: auth(), data: { title: 'English edit', _status: 'published' } })
+  expect(en.ok(), await en.text()).toBeTruthy()
+  const both = await (await request.get(`/api/kits/${id}?locale=all&depth=0`, { headers: auth() })).json()
+  expect(both.title).toEqual({ mk: 'Само англиски', en: 'English edit' })
 })

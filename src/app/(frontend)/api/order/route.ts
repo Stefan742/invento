@@ -1,8 +1,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { checkFormToken, clientIp, rateLimit, verifyTurnstile } from '@/lib/antispam'
-import { orderSchema } from '@/lib/order'
+import { checkFormToken, clientIp, isTokenUsed, markTokenUsed, rateLimit, verifyTurnstile } from '@/lib/antispam'
+import { normalisePhone, orderSchema } from '@/lib/order'
 import { createOrder } from '@/lib/orders-server'
 
 export const dynamic = 'force-dynamic'
@@ -10,13 +10,17 @@ export const dynamic = 'force-dynamic'
 const MAX_BODY_BYTES = 16 * 1024
 const RATE_LIMIT = Number(process.env.ORDER_RATE_LIMIT || 5)
 const RATE_WINDOW_MS = 10 * 60 * 1000
+// Per phone number: stops one script from draining a batch through many addresses.
+const PHONE_LIMIT = 3
+const PHONE_WINDOW_MS = 60 * 60 * 1000
 
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
 /**
  * The ONLY way an order is created. Public users cannot write to Payload collections directly.
- * Order of checks: size → rate limit → JSON → schema → honeypot → form token → Turnstile → pause switch → transaction.
+ * Order of checks: size → rate limit → JSON → schema → honeypot → form token (signed, single-use)
+ * → per-phone limit → Turnstile → pause switch → transaction.
  */
 export async function POST(request: Request) {
   const length = Number(request.headers.get('content-length') || 0)
@@ -55,10 +59,16 @@ export async function POST(request: Request) {
   const token = checkFormToken(data.formToken)
   if (token === 'expired') return json(400, { code: 'expired' })
   if (token !== 'ok') return json(400, { code: 'spam' })
+  // A token that already placed an order cannot place another: the visitor reloads the form.
+  if (isTokenUsed(data.formToken)) return json(400, { code: 'expired' })
+
+  const phoneKey = normalisePhone(data.phone) ?? data.phone.replace(/\D/g, '')
+  if (!rateLimit(`order-phone:${phoneKey}`, PHONE_LIMIT, PHONE_WINDOW_MS)) return json(429, { code: 'rate_limited' })
 
   if (!(await verifyTurnstile(data.turnstileToken, ip))) return json(400, { code: 'captcha' })
 
   const result = await createOrder(payload, data)
   if (!result.ok) return json(result.status, { code: result.code, kits: result.kits })
+  markTokenUsed(data.formToken)
   return json(201, { token: result.token, ref: result.ref })
 }

@@ -51,11 +51,51 @@ export function rateLimit(key: string, limit: number, windowMs: number, now = Da
   return b.count <= limit
 }
 
-/** Client IP from the first X-Forwarded-For hop (set by the hosting proxy), else X-Real-IP. */
-export function clientIp(headers: Headers): string {
+/**
+ * Single-use form tokens: a token that has created an order (or sent a message) cannot be
+ * replayed. Marked only after success, so a visitor can fix a validation error and resend.
+ * In memory per server instance, like the rate limiter; entries expire with the token.
+ */
+const usedTokens = new Map<string, number>()
+
+export function isTokenUsed(token: string, now = Date.now()): boolean {
+  const until = usedTokens.get(token)
+  return until !== undefined && until > now
+}
+
+export function markTokenUsed(token: string, now = Date.now()): void {
+  usedTokens.set(token, now + MAX_MS)
+  if (usedTokens.size > 5000) {
+    for (const [k, until] of usedTokens) if (until <= now) usedTokens.delete(k)
+  }
+}
+
+type Env = Record<string, string | undefined>
+
+/**
+ * The visitor's IP, read only from what the hosting proxy itself adds. A visitor can put any
+ * value in X-Forwarded-For; proxies APPEND the real address, so the trustworthy entry is
+ * counted from the right.
+ *
+ * - `CLIENT_IP_HEADER`: a header the host sets and overwrites, e.g. `cf-connecting-ip`
+ *   (Cloudflare), `do-connecting-ip` (DigitalOcean), `x-vercel-forwarded-for` (Vercel).
+ * - otherwise X-Forwarded-For, `TRUSTED_PROXY_HOPS` entries from the right (default 1: one
+ *   proxy in front of the app, e.g. Railway).
+ */
+export function clientIp(headers: Headers, env: Env = process.env): string {
+  const pick = (v: string) => v.trim().slice(0, 64) || 'unknown'
+  const custom = env.CLIENT_IP_HEADER?.trim().toLowerCase()
+  if (custom) {
+    const v = headers.get(custom)
+    if (v) return pick(v.split(',')[0])
+  }
   const xff = headers.get('x-forwarded-for')
-  if (xff) return xff.split(',')[0].trim().slice(0, 64)
-  return (headers.get('x-real-ip') || 'unknown').slice(0, 64)
+  if (xff) {
+    const hops = xff.split(',').map((s) => s.trim()).filter(Boolean)
+    const n = Math.max(1, Number(env.TRUSTED_PROXY_HOPS) || 1)
+    if (hops.length) return pick(hops[Math.max(0, hops.length - n)])
+  }
+  return pick(headers.get('x-real-ip') || 'unknown')
 }
 
 /** Optional Cloudflare Turnstile verification; skipped when no secret is configured. */

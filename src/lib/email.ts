@@ -27,11 +27,18 @@ const html = (paragraphs: string[]) =>
     .map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`)
     .join('')}</div>`
 
+/** Where order and contact notifications go: ORDER_NOTIFY_EMAIL, else the email in Site settings. */
+export async function notifyRecipient(payload: Payload): Promise<string | null> {
+  if (process.env.ORDER_NOTIFY_EMAIL) return process.env.ORDER_NOTIFY_EMAIL
+  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  return settings.email || null
+}
+
 /** Owner notification for every new order. Contains personal data: goes only to the owner. */
 export async function sendOwnerNotification(payload: Payload, order: Order) {
-  const to = process.env.ORDER_NOTIFY_EMAIL
+  const to = await notifyRecipient(payload)
   if (!to) {
-    payload.logger.warn({ msg: 'ORDER_NOTIFY_EMAIL not set: owner notification skipped', ref: order.ref })
+    payload.logger.warn({ msg: 'no notification email (ORDER_NOTIFY_EMAIL / Site settings email): owner notification skipped', ref: order.ref })
     return
   }
   const body = [

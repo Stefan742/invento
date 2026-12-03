@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     kits: Kit;
     orders: Order;
+    'contact-messages': ContactMessage;
     pages: Page;
     faqs: Faq;
     testimonials: Testimonial;
@@ -84,6 +85,7 @@ export interface Config {
   collectionsSelect: {
     kits: KitsSelect<false> | KitsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
@@ -144,7 +146,7 @@ export interface UserAuthOperations {
 export interface Kit {
   id: number;
   /**
-   * Kit name, e.g. "Mini catapult". / Име на кутијата.
+   * Kit name, e.g. "Mini catapult". Macedonian first: a kit cannot be published without it. / Име на кутијата. Прво на македонски: без него кутијата не може да се објави.
    */
   title: string;
   /**
@@ -394,6 +396,25 @@ export interface Order {
   createdAt: string;
 }
 /**
+ * Messages from the contact form. Reply on Viber, by phone or email, then mark them answered. / Пораки од формата за контакт. Одговорете, па означете „Одговорено“.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages".
+ */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  /**
+   * Phone, Viber or email they gave. / Телефон, Viber или е-пошта.
+   */
+  contact: string;
+  message: string;
+  status: 'new' | 'answered';
+  locale?: ('mk' | 'en') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * About and policy pages. Policy texts are DRAFTS and need owner/legal review. / За нас и правила. Текстовите се НАЦРТИ.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -593,6 +614,10 @@ export interface PayloadLockedDocument {
         value: number | Order;
       } | null)
     | ({
+        relationTo: 'contact-messages';
+        value: number | ContactMessage;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -741,6 +766,19 @@ export interface OrdersSelect<T extends boolean = true> {
   anonymizeNow?: T;
   anonymizedAt?: T;
   internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  name?: T;
+  contact?: T;
+  message?: T;
+  status?: T;
+  locale?: T;
   updatedAt?: T;
   createdAt?: T;
 }

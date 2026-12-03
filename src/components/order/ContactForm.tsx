@@ -1,15 +1,16 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useId, useState, type FormEvent } from 'react'
 
 const input =
   'border-navy bg-white text-navy w-full rounded-xl border-[3px] px-4 py-3 text-base outline-none focus-visible:shadow-[0_0_0_4px_var(--color-orange)]'
 
-/** Simple contact form: name, how to reach you, message. Emails the owner. */
+/** Simple contact form: name, how to reach you, message. Saved in the admin and emailed to the owner. */
 export function ContactForm({ formToken }: { formToken: string }) {
   const t = useTranslations('contactForm')
   const te = useTranslations('order.errors')
+  const locale = useLocale()
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -31,6 +32,7 @@ export function ContactForm({ formToken }: { formToken: string }) {
           message: f.get('message'),
           website: f.get('website'),
           formToken,
+          locale,
         }),
       })
       if (res.ok) {

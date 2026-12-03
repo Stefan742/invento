@@ -28,6 +28,7 @@ export type FieldError =
   | 'consent'
   | 'quantity'
   | 'cartEmpty'
+  | 'emailNeeded'
 
 /** Lenient phone check: anything libphonenumber considers a possible number (default region MK). */
 export function normalisePhone(raw: string): string | null {
@@ -38,14 +39,20 @@ export function normalisePhone(raw: string): string | null {
   return parsed.number // E.164, e.g. +38970123456
 }
 
-const text = (max: number, min = 1) =>
-  z
-    .string({ error: 'required' })
-    .trim()
-    .min(min, { error: min > 1 ? 'tooShort' : 'required' })
-    .max(max, { error: 'tooLong' })
+// An empty field says "required"; "too short" only once something was typed.
+const text = (max: number, min = 1) => {
+  const base = z.string({ error: 'required' }).trim().min(1, { error: 'required' })
+  return (min > 1 ? base.min(min, { error: 'tooShort' }) : base).max(max, { error: 'tooLong' })
+}
 
-export function orderSchema(maxQuantityPerLine = 5) {
+/** "Contact me by email" needs an email address. */
+function emailWhenChosen(v: { preferredContact?: string; email?: string }, ctx: z.RefinementCtx) {
+  if (v.preferredContact === 'email' && !v.email?.trim()) {
+    ctx.addIssue({ code: 'custom', path: ['email'], message: 'emailNeeded' })
+  }
+}
+
+function orderObject(maxQuantityPerLine = 5) {
   return z.object({
     customerName: text(LIMITS.name, 2),
     phone: z
@@ -87,12 +94,17 @@ export function orderSchema(maxQuantityPerLine = 5) {
   })
 }
 
+export function orderSchema(maxQuantityPerLine = 5) {
+  return orderObject(maxQuantityPerLine).superRefine(emailWhenChosen)
+}
+
 export type OrderInput = z.input<ReturnType<typeof orderSchema>>
 export type OrderData = z.output<ReturnType<typeof orderSchema>>
 
 /** Customer fields only (the form validates these; items come from the cart). */
 export function customerSchema() {
-  return orderSchema().pick({
+  return orderObject()
+    .pick({
     customerName: true,
     phone: true,
     email: true,
@@ -101,7 +113,8 @@ export function customerSchema() {
     notes: true,
     preferredContact: true,
     privacyConsent: true,
-  })
+    })
+    .superRefine(emailWhenChosen)
 }
 
 /** Merge duplicate kit lines so stock checks see the real quantity per kit. */
