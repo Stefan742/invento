@@ -15,13 +15,16 @@ const PARTS: { name: IllustrationName; x: string; rot: number }[] = [
   { name: 'bolt', x: '38%', rot: -10 },
 ]
 
-const MIN_MS = 1600
-const MAX_MS = 4000
+const MIN_MS = 1200
+const MAX_MS = 2500
+/** Counter smoothing time constant (ms): time-based, so slow phones are not slower. */
+const EASE_MS = 90
 
 /**
  * "Build to enter" (docs/04 A). Rendered on the home page only; visible only when the inline
  * script in the layout added `html.show-preloader` (first visit this session, motion allowed).
- * Progress = real readiness (fonts + window load) blended with a 1.6 s minimum, hard cap 4 s.
+ * Progress = real readiness (fonts + window load) blended with a 1.2 s minimum, hard cap 2.5 s,
+ * then a ~1.3 s close: about 3 s in all on any device (skippable at any moment).
  */
 export function Preloader({ line, skipLabel }: { line: string; skipLabel: string }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -107,6 +110,7 @@ export function Preloader({ line, skipLabel }: { line: string; skipLabel: string
       void Promise.all([fonts, loaded])
 
       const start = performance.now()
+      let last = start
       let shown = 0
       let finished = false
 
@@ -120,11 +124,11 @@ export function Preloader({ line, skipLabel }: { line: string; skipLabel: string
         }
         parts.forEach((_, i) => drop(i))
         const heroBox = document.querySelector<HTMLElement>('[data-hero-boxart]')
-        const tl = gsap.timeline({ delay: 0.7, onComplete: done })
+        const tl = gsap.timeline({ delay: 0.25, onComplete: done })
         // The flaps fold shut (the two underneath first, then the two on top), with a small shake…
         const flaps = { p: 1 }
-        tl.to(flaps, { p: 0, duration: 0.6, ease: 'power2.in', onUpdate: () => renderFlaps(box, flaps.p) })
-        tl.to(box, { keyframes: { x: [-10, 9, -6, 4, 0] }, duration: 0.35, ease: 'none' })
+        tl.to(flaps, { p: 0, duration: 0.4, ease: 'power2.in', onUpdate: () => renderFlaps(box, flaps.p) })
+        tl.to(box, { keyframes: { x: [-10, 9, -6, 4, 0] }, duration: 0.25, ease: 'none' })
         // …then hands off to the hero box (same position and size), and the overlay fades.
         if (heroBox) {
           const a = box.getBoundingClientRect()
@@ -134,22 +138,25 @@ export function Preloader({ line, skipLabel }: { line: string; skipLabel: string
               x: b.left + b.width / 2 - (a.left + a.width / 2),
               y: b.top + b.height / 2 - (a.top + a.height / 2),
               scale: b.width / a.width,
-              duration: 0.7,
+              duration: 0.5,
               ease: 'power3.inOut',
             })
           }
         }
         tl.to(root.querySelectorAll('[data-preloader-fade]'), { opacity: 0, duration: 0.3 }, '<')
-        tl.to(root, { backgroundColor: 'rgba(13,27,42,0)', duration: 0.45 }, '<0.25')
+        tl.to(root, { backgroundColor: 'rgba(13,27,42,0)', duration: 0.35 }, '<0.15')
         tl.to(box, { opacity: 0, duration: 0.2 })
       }
 
       const tick = () => {
-        const elapsed = performance.now() - start
+        const now = performance.now()
+        const elapsed = now - start
+        const dt = Math.min(250, now - last)
+        last = now
         const timeP = Math.min(1, elapsed / MIN_MS)
         const target = elapsed >= MAX_MS ? 1 : Math.min(timeP, 0.15 + ready * 0.85)
-        shown += (target - shown) * 0.12
-        if (target === 1 && shown > 0.995) shown = 1
+        shown += (target - shown) * (1 - Math.exp(-dt / EASE_MS))
+        if (target === 1 && (shown > 0.98 || elapsed > MAX_MS + 300)) shown = 1
         const pct = Math.round(shown * 100)
         if (counterRef.current) counterRef.current.textContent = `${pct}%`
         // Parts drop in one by one as the counter rises.
