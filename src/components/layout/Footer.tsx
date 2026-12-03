@@ -27,7 +27,7 @@ export async function Footer({ locale, settings }: { locale: Locale; settings: S
   ].filter(Boolean) as { href: string; label: string }[]
 
   return (
-    <footer className="bg-navy text-paper border-orange relative overflow-hidden border-t" data-track-anchor="footer">
+    <footer className="bg-navy text-paper border-orange relative overflow-hidden border-t" data-track-anchor="footer" data-sticker-avoid>
       <div className="container-x pt-16 pb-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <nav aria-label={t('footer')}>

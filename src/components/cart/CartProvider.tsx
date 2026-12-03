@@ -47,6 +47,15 @@ export function CartProvider({ catalog, rules, children }: { catalog: CatalogKit
     return unsub
   }, [])
 
+  // A cart saved days ago may hold kits that were removed since, or more than today's limit.
+  useEffect(() => {
+    if (!hydrated) return
+    useCart.getState().tidy(
+      catalog.map((k) => k.id),
+      rules.maxQuantityPerLine,
+    )
+  }, [hydrated, catalog, rules.maxQuantityPerLine])
+
   return (
     <CartContext.Provider value={{ catalog, rules, hydrated, announce: setMessage }}>
       {children}

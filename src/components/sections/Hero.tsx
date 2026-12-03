@@ -69,10 +69,10 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
               </span>
             </span>
             {/* The box sits in the middle of the slogan. Parts hover above the open lid
-                (on xl the box is pushed down so they have room under the header). */}
+                (the box is pushed down so they have room and never sit on the first word). */}
             <span
               aria-hidden="true"
-              className="relative block w-[min(30vw,17rem,28svh)] justify-self-center [grid-area:box] [--ink:var(--color-paper)] xl:mt-[calc(var(--hero-box)*0.22)] xl:w-full xl:self-end xl:[grid-area:1/2/3/3]"
+              className="relative mt-[calc(min(30vw,17rem,28svh)*0.24)] block w-[min(30vw,17rem,28svh)] justify-self-center [grid-area:box] [--ink:var(--color-paper)] xl:mt-[calc(var(--hero-box)*0.22)] xl:w-full xl:self-end xl:[grid-area:1/2/3/3]"
               data-hero-box
             >
               <span
@@ -145,6 +145,7 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
           {/* Fact stickers: a row under the subline, or a stack right of the box on xl. */}
           <ul
             data-hero-sub
+            data-sticker-avoid
             className="display relative z-10 mt-6 flex flex-wrap items-center gap-3 text-lg xl:mt-[clamp(1rem,3.5svh,2.5rem)] xl:flex-col xl:items-end xl:gap-[clamp(0.75rem,2.4svh,1.5rem)] xl:self-center xl:text-[clamp(1.25rem,1.7vw,1.9rem)] xl:[grid-area:2/3/3/4]"
           >
             {tags.map((tag, i) => (
@@ -160,6 +161,7 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
           {/* Buttons: under everything, centred on xl. */}
           <div
             data-hero-sub
+            data-sticker-avoid
             className="relative z-10 mt-6 flex flex-wrap items-center gap-4 xl:mt-[clamp(1rem,3svh,2rem)] xl:justify-center xl:[grid-area:4/1/5/4]"
           >
             <ButtonLink href="/kits" variant="orange" className="text-lg">

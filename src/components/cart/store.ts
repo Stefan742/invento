@@ -11,6 +11,8 @@ type CartState = {
   add: (kitId: number, quantity: number, max: number) => void
   setQuantity: (kitId: number, quantity: number, max: number) => void
   remove: (kitId: number) => void
+  /** Drop lines whose kit no longer exists and bring quantities within today's limit. */
+  tidy: (knownKitIds: number[], max: number) => void
   clear: () => void
   open: () => void
   close: () => void
@@ -55,6 +57,13 @@ export const useCart = create<CartState>()(
       setQuantity: (kitId, quantity, max) =>
         set((s) => ({ lines: s.lines.map((l) => (l.kitId === kitId ? { ...l, quantity: clamp(quantity, max) } : l)) })),
       remove: (kitId) => set((s) => ({ lines: s.lines.filter((l) => l.kitId !== kitId) })),
+      tidy: (knownKitIds, max) =>
+        set((s) => {
+          const known = new Set(knownKitIds)
+          const lines = s.lines.filter((l) => known.has(l.kitId)).map((l) => ({ ...l, quantity: clamp(l.quantity, max) }))
+          const same = lines.length === s.lines.length && lines.every((l, i) => l.quantity === s.lines[i].quantity)
+          return same ? s : { lines }
+        }),
       clear: () => set({ lines: [] }),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),

@@ -243,6 +243,8 @@ html.has-gear-cursor dialog * {
   transition:
     transform 0.2s var(--ease-back),
     rotate 0.2s var(--ease-back),
+    translate 0.3s var(--ease-back),
+    opacity 0.2s,
     box-shadow 0.2s var(--ease-back),
     background-color 0.15s;
 }
