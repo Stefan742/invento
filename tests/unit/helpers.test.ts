@@ -6,7 +6,7 @@ import { isUpcoming } from '@/lib/format'
 import { driftLayout, tiltFor } from '@/lib/layout'
 import { toRelative } from '@/lib/media'
 import { filterPlaceholders, showPlaceholders } from '@/lib/placeholders'
-import { alternatesFor, jsonLd, localizedPath } from '@/lib/seo'
+import { alternatesFor, hideFromSearch, jsonLd, localizedPath } from '@/lib/seo'
 import { slugify } from '@/lib/slug'
 
 describe('placeholders', () => {
@@ -107,5 +107,13 @@ describe('misc', () => {
   it('serves same-origin media relative', () => {
     expect(toRelative('http://localhost:3000/api/media/file/a.webp')).toBe('/api/media/file/a.webp')
     expect(toRelative('https://cdn.example.com/a.webp')).toBe('https://cdn.example.com/a.webp')
+  })
+})
+
+describe('hideFromSearch (test sites)', () => {
+  it('is on only with NOINDEX=true', () => {
+    expect(hideFromSearch({ NOINDEX: 'true' })).toBe(true)
+    expect(hideFromSearch({ NOINDEX: '' })).toBe(false)
+    expect(hideFromSearch({})).toBe(false)
   })
 })

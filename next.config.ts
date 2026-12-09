@@ -23,6 +23,8 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
   },
+  // Test sites on a temporary address (NOINDEX=true, see hideFromSearch in src/lib/seo.ts).
+  ...(process.env.NOINDEX === 'true' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
 ]
 
 const nextConfig: NextConfig = {

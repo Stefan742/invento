@@ -23,7 +23,7 @@ import { analyticsConfig } from '@/lib/analytics'
 import { isOrderable } from '@/lib/availability'
 import { getKits, getSiteSettings } from '@/lib/data'
 import { resolveImage } from '@/lib/media'
-import { absoluteUrl, buildMetadata, jsonLd, siteUrl } from '@/lib/seo'
+import { absoluteUrl, buildMetadata, hideFromSearch, jsonLd, siteUrl } from '@/lib/seo'
 import { bodyFont, displayFont } from '@/styles/fonts'
 
 // Content comes from the CMS on each request (served from a tagged data cache that admin
@@ -57,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }),
     // After the spread: buildMetadata's plain title would otherwise replace the template.
     title: { default: t('defaultTitle'), template: '%s · SKLOPI' },
+    ...(hideFromSearch() ? { robots: { index: false, follow: false } } : {}),
   }
 }
 

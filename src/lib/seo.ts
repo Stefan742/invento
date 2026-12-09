@@ -2,6 +2,14 @@ import type { Metadata } from 'next'
 
 import { defaultLocale, locales, type Locale } from '@/i18n/routing'
 
+/**
+ * NOINDEX=true keeps search engines away (test sites on a temporary address): robots.txt
+ * disallows everything, every page gets a noindex meta tag and every response an X-Robots-Tag.
+ */
+export function hideFromSearch(env: Record<string, string | undefined> = process.env): boolean {
+  return env.NOINDEX === 'true'
+}
+
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '')
 }
