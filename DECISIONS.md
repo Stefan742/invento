@@ -234,6 +234,13 @@ Full review in `docs/QA_REPORT.md`.
 - **`NOINDEX=true`** keeps the test address out of search engines.
 - **`.railwayignore` entries start with `/`:** a bare `kits/` also dropped `src/components/kits/` and broke the build.
 
+## Confirming orders on Viber without typing numbers (2026-12-10)
+
+- **Admin:** every order has "Confirm on Viber" (copies a ready confirmation message in the customer's language, then opens a Viber chat with the customer's number), "Copy message" and "Call". A `ui` field, so no database change.
+- **Thank-you page:** "Send the order on Viber" copies the order summary and opens a chat with the shop's Viber number, so the owner usually gets the order in a chat that already exists.
+- **Why copy + paste:** Viber's official deep links cannot pre-fill text in a chat with a phone number (only bot links and `viber://forward` can). Fully automatic Viber messages need paid Viber Business Messages; not now.
+- The message states only what the order holds (items, total or "price confirmed here", delivery address, cash on delivery). No delivery times are promised.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

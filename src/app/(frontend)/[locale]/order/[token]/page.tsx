@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 
 import { Illustration } from '@/components/illustrations/Illustration'
 import { CopySummary } from '@/components/order/CopySummary'
+import { SendOnViber } from '@/components/order/SendOnViber'
 import { ExternalButton } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { contactLinks } from '@/lib/contact'
@@ -61,9 +62,13 @@ export default async function OrderSuccessPage({ params }: Props) {
             </h2>
             <p className="mt-2 whitespace-pre-line">{settings.orderSuccessNote || t('defaultNext')}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <ExternalButton href={c.viber} variant="orange" disabledLabel={tc('contactSoon')}>
-                {t('viber')}
-              </ExternalButton>
+              {c.viber ? (
+                <SendOnViber href={c.viber} text={summary} label={t('viber')} hint={t('viberHint')} />
+              ) : (
+                <ExternalButton href={null} variant="orange" disabledLabel={tc('contactSoon')}>
+                  {t('viber')}
+                </ExternalButton>
+              )}
               <CopySummary text={summary} label={t('copy')} copiedLabel={t('copied')} />
               {c.instagram ? (
                 <ExternalButton href={c.instagram} variant="paper">

@@ -22,6 +22,9 @@ const VARIANTS: Record<Variant, string> = {
 const BTN =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[3px] px-6 py-2.5 font-bold transition-transform duration-200 ease-[var(--ease-back)] hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60'
 
+/** The button look, for client components that render their own <a> or <button>. */
+export const buttonClass = (variant: Variant = 'orange', className?: string) => cx(BTN, VARIANTS[variant], className)
+
 export function ButtonLink({
   variant = 'orange',
   className,

@@ -49,6 +49,12 @@ export const Orders: CollectionConfig = {
   endpoints: [exportOrdersCsv],
   fields: [
     {
+      // Buttons only, no data: confirm with the customer on Viber / by phone in two clicks.
+      name: 'contactActions',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/OrderContactActions#OrderContactActions' } },
+    },
+    {
       type: 'row',
       fields: [
         {

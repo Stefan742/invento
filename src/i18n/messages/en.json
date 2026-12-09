@@ -244,13 +244,14 @@
     "items": "What you ordered",
     "next": "What happens next",
     "defaultNext": "We'll message you on Viber to confirm the order and delivery. You pay on delivery.",
-    "viber": "Open Viber",
+    "viber": "Send the order on Viber",
     "copy": "Copy order summary",
     "copied": "Copied! Paste it into Viber.",
-    "copyHint": "Copy the short summary and paste it into a chat with us.",
+    "copyHint": "The Viber button copies your order and opens a chat with us: paste and send.",
     "instagram": "Message us on Instagram",
     "orderWord": "Order",
-    "notFound": "We couldn't find this order."
+    "notFound": "We couldn't find this order.",
+    "viberHint": "Your order is copied. In Viber, just paste it and send it to us."
   },
   "contactForm": {
     "title": "WRITE TO US",
