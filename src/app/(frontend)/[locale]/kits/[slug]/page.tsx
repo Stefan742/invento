@@ -78,7 +78,7 @@ export default async function KitPage({ params }: Props) {
     '@type': 'Product',
     name: kit.title,
     description: kit.shortDescription || undefined,
-    brand: { '@type': 'Brand', name: 'INVENTO' },
+    brand: { '@type': 'Brand', name: 'SKLOPI' },
     url: absoluteUrl(locale, `/kits/${kit.slug}`),
     ...(photos[0] ? { image: photos.map((p) => absoluteAssetUrl(p.src)) } : {}),
     // Offers only when a price exists (never invent one).

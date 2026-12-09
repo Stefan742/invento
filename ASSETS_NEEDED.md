@@ -9,7 +9,7 @@
 | Name | Used for | Replace with | Notes |
 |---|---|---|---|
 | `box` / `box-closed` | Hero, preloader, kit cards, empty states, sold-out block | `public/art/box.svg` (+ `box-closed.svg`) | **Redrawn 2026-11-26** as a finished open cardboard box (three-quarter view, four flaps, taped when closed); standalone files in `docs/brand/`. Still replaceable, but the preloader and hero turn each of the four flaps on its hinge (geometry in `box-flaps.ts`), so a replacement needs the same corner geometry or new flap code. |
-| `logo` | Header logo mark, favicon | `public/art/logo.svg` | **Drawn 2026-11-26:** the box with a yellow gear rising out of it, chunky enough for 32-40px. Files in `docs/brand/`. |
+| `logo` | Not used any more (old INVENTO mark: the box with a rising gear) | | Replaced on 2026-12-09 by the SKLOPI logo, see below. |
 | `gear`, `gear-orange`, `gear-teal` | Difficulty rating, section decorations | `public/art/gear.svg` | |
 | `rocket` | Hero parts, How-it-works step 4 | `public/art/rocket.svg` | |
 | `bulb` | Hero parts, How-it-works step 3, FAQ header | `public/art/bulb.svg` | |
@@ -22,10 +22,11 @@
 
 | Asset | Currently | Replace with |
 |---|---|---|
-| Logo (header) | `logo` mark (box + rising gear) + "INVENTO" set in the display font | only if the owner has an official logo: `public/art/logo.svg` |
-| Footer wordmark | "INVENTO" set in the display font | can stay as text, or use the real wordmark |
-| Favicon / app icon | `src/app/icon.svg`, the `logo` mark (regenerate with `pnpm export:brand`) | only if the owner has an official icon |
-| Default share image (OG) | generated navy card with Latin text (`src/app/(frontend)/[locale]/opengraph-image.tsx`) | upload a 1200×630 image in Admin → Site settings → SEO defaults |
+| Logo (header) | **Owner's SKLOPI logo (2026-12-09)**, traced as SVG in `src/components/brand/logo-art.ts` (letters + wooden robot head as the "O") | done |
+| Footer wordmark | the same SKLOPI logo, one SVG per letter so the letters can pop up | done |
+| Favicon / app icon | `src/app/icon.svg`, the robot head (regenerate with `pnpm export:brand`) | done |
+| Default share image (OG) | navy card with the SKLOPI logo (`src/app/og.png/route.tsx`) | or upload a 1200×630 image in Admin → Site settings → SEO defaults |
+| Logo files for print / social media | `docs/brand/sklopi-logo.svg`, `sklopi-logo-on-navy.svg`, `sklopi-robot.svg` | |
 
 ## Photos (upload in the admin, no code needed)
 

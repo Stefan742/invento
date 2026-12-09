@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     description,
-    applicationName: 'INVENTO',
+    applicationName: 'SKLOPI',
     ...buildMetadata({
       locale,
       title: t('defaultTitle'),
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: og ? { url: og.src, width: og.width, height: og.height, alt: og.alt } : null,
     }),
     // After the spread: buildMetadata's plain title would otherwise replace the template.
-    title: { default: t('defaultTitle'), template: '%s · INVENTO' },
+    title: { default: t('defaultTitle'), template: '%s · SKLOPI' },
   }
 }
 
@@ -96,7 +96,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       {
         '@type': 'Organization',
         '@id': `${siteUrl()}/#org`,
-        name: 'INVENTO',
+        name: 'SKLOPI',
         url: absoluteUrl(locale),
         slogan: t('slogan'),
         ...(c.instagram ? { sameAs: [c.instagram] } : {}),
@@ -105,7 +105,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       {
         '@type': 'WebSite',
         '@id': `${siteUrl()}/#website`,
-        name: 'INVENTO',
+        name: 'SKLOPI',
         url: absoluteUrl(locale),
         inLanguage: locale,
         publisher: { '@id': `${siteUrl()}/#org` },

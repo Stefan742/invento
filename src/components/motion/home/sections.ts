@@ -123,7 +123,7 @@ export function galleryDrift(gsap: G, main: HTMLElement) {
 }
 
 /**
- * Footer: the INVENTO letters pop up out of the box rim one after another, with a little
+ * Footer: the SKLOPI letters pop up out of the box rim one after another, with a little
  * deterministic tilt, finishing upright exactly at the bottom of the page.
  */
 export function footerWordmark(gsap: G) {

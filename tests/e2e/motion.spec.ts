@@ -133,7 +133,7 @@ test.describe('motion on (desktop)', () => {
     // It stays on screen while scrolling down.
     await page.waitForTimeout(1200)
     expect((await header.boundingBox())?.y).toBe(0)
-    await expect(header.getByRole('link', { name: 'INVENTO, home' })).toBeInViewport()
+    await expect(header.getByRole('link', { name: 'SKLOPI, home' })).toBeInViewport()
     await page.mouse.wheel(0, -5000)
     await expect(header).not.toHaveAttribute('data-scrolled')
   })

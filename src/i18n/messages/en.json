@@ -1,7 +1,7 @@
 {
   "meta": {
-    "siteName": "INVENTO",
-    "defaultTitle": "INVENTO: Build. Discover. Create.",
+    "siteName": "SKLOPI",
+    "defaultTitle": "SKLOPI: Build. Discover. Create.",
     "defaultDescription": "Wooden build-it-yourself kits for curious minds aged 6 to 12. Order online, we confirm on Viber, you pay on delivery."
   },
   "common": {
@@ -79,7 +79,7 @@
   },
   "home": {
     "heroSubline": "Wooden build-it-yourself kits for curious minds aged 6 to 12.",
-    "intro": "Every INVENTO box is a small engineering adventure: wooden parts, clear instructions, and that moment when it all clicks.",
+    "intro": "Every SKLOPI box is a small engineering adventure: wooden parts, clear instructions, and that moment when it all clicks.",
     "showcaseTitle": "BOXES",
     "howItWorksTitle": "HOW IT WORKS?",
     "pickTitle": "PICK YOUR BOX",

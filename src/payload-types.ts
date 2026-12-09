@@ -1071,7 +1071,7 @@ export interface SiteSetting {
    */
   city?: string | null;
   /**
-   * Without the @, e.g. invento.mk
+   * Without the @, e.g. sklopi.mk
    */
   instagramHandle?: string | null;
   instagramUrl?: string | null;

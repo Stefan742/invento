@@ -1,5 +1,7 @@
 import { ImageResponse } from 'next/og'
 
+import { logoSvg, PAPER, WORDMARK } from '@/components/brand/logo-art'
+
 /**
  * Default branded share image at a stable URL (/og.png), used by every page that has no image
  * of its own. (A segment's opengraph-image file is not inherited by child pages that set their
@@ -9,6 +11,10 @@ import { ImageResponse } from 'next/og'
 export const dynamic = 'force-static'
 
 const size = { width: 1200, height: 630 }
+
+const LOGO = `data:image/svg+xml;base64,${Buffer.from(logoSvg({ ink: PAPER })).toString('base64')}`
+const LOGO_H = 100
+const LOGO_W = Math.round((LOGO_H * WORDMARK.w) / WORDMARK.h)
 
 export function GET() {
   return new ImageResponse(
@@ -26,20 +32,9 @@ export function GET() {
           fontFamily: 'sans-serif',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <div
-            style={{
-              width: 96,
-              height: 72,
-              background: '#FF7A00',
-              border: '6px solid #F2F2F2',
-              borderRadius: 10,
-              display: 'flex',
-            }}
-          />
-          <div style={{ fontSize: 64, fontWeight: 900, letterSpacing: 4 }}>INVENTO</div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 120, fontWeight: 900, lineHeight: 0.9 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- drawn by ImageResponse, not a browser */}
+        <img src={LOGO} width={LOGO_W} height={LOGO_H} alt="SKLOPI" />
+        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 104, fontWeight: 900, lineHeight: 0.9 }}>
           <span>BUILD.</span>
           <span style={{ color: '#FF7A00' }}>DISCOVER.</span>
           <span style={{ color: '#FFD166' }}>CREATE.</span>

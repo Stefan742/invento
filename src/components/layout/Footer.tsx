@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/routing'
 import { contactLinks } from '@/lib/contact'
 import type { SiteSetting } from '@/payload-types'
 
+import { SKLOPI_LETTERS, SklopiGlyph } from '../brand/SklopiLogo'
 import { LanguageSwitch } from './LanguageSwitch'
 import { navItems } from './Header'
 
@@ -83,10 +84,14 @@ export async function Footer({ locale, settings }: { locale: Locale; settings: S
       {/* The wordmark sits in the "box": its letters pop up out of the orange rim as the bottom
           of the page is reached (M4 motion; static and fully visible without it). */}
       <div className="container-x overflow-hidden pt-6" aria-hidden="true" data-footer-wordmark>
-        <p className="display text-paper flex justify-center pb-[0.06em] text-[clamp(4.5rem,23vw,21rem)] leading-[0.8] select-none [text-shadow:0.035em_0.035em_0_var(--color-orange)]">
-          {'INVENTO'.split('').map((ch, i) => (
-            <span key={i} data-footer-letter className="inline-block origin-bottom">
-              {ch}
+        <p className="text-paper flex justify-center pt-[0.04em] pb-[0.06em] text-[clamp(4rem,24vw,19rem)] leading-none select-none">
+          {Array.from({ length: SKLOPI_LETTERS }, (_, i) => (
+            <span
+              key={i}
+              data-footer-letter
+              className="inline-block origin-bottom [filter:drop-shadow(0.02em_0.02em_0_var(--color-orange))]"
+            >
+              <SklopiGlyph index={i} idPrefix="ftr" className="block" />
             </span>
           ))}
         </p>
@@ -95,7 +100,7 @@ export async function Footer({ locale, settings }: { locale: Locale; settings: S
       <div>
         <div className="container-x flex flex-col items-center justify-between gap-2 pt-5 pb-24 text-sm sm:flex-row sm:pb-5 sm:pr-52">
           <p>{tc('madeIn')}</p>
-          <p>© {new Date().getFullYear()} INVENTO</p>
+          <p>© {new Date().getFullYear()} SKLOPI</p>
         </div>
       </div>
     </footer>

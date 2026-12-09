@@ -101,7 +101,7 @@ export const exportOrdersCsv: Endpoint = {
     return new Response(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="invento-orders-${date}.csv"`,
+        'Content-Disposition': `attachment; filename="sklopi-orders-${date}.csv"`,
         'Cache-Control': 'no-store',
       },
     })

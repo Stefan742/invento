@@ -37,7 +37,7 @@ type MetaInput = {
 }
 
 /** Branded fallback share image (src/app/og.png/route.tsx), for pages without an image of their own. */
-export const DEFAULT_OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'INVENTO: Build. Discover. Create.' }
+export const DEFAULT_OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'SKLOPI: Build. Discover. Create.' }
 
 export function buildMetadata({ locale, path = '', title, description, image }: MetaInput): Metadata {
   const url = absoluteUrl(locale, path)
@@ -50,7 +50,7 @@ export function buildMetadata({ locale, path = '', title, description, image }: 
     openGraph: {
       type: 'website',
       url,
-      siteName: 'INVENTO',
+      siteName: 'SKLOPI',
       locale: locale === 'mk' ? 'mk_MK' : 'en_GB',
       title: title || undefined,
       description: description || undefined,

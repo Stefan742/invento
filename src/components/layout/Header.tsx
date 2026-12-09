@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 
 import { CartButton } from '../cart/CartUI'
-import { Illustration } from '../illustrations/Illustration'
+import { SklopiLogo } from '../brand/SklopiLogo'
 import { LanguageSwitch } from './LanguageSwitch'
 import { MobileMenu } from './MobileMenu'
 import { NavLinks } from './NavLinks'
@@ -20,15 +20,17 @@ export async function navItems(locale: Locale) {
   ]
 }
 
-/** Box + wordmark. Colours follow the surrounding `--ink` / text colour. */
+/**
+ * SKLOPI wordmark. Letters follow the text colour (paper on the navy bar, navy on the pill);
+ * the robot head tilts on hover.
+ */
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`group/logo flex items-center gap-2 ${className}`}>
-      <Illustration
-        name="logo"
-        className="h-11 w-11 -rotate-3 transition-transform duration-300 ease-[var(--ease-back)] group-hover/logo:-translate-y-0.5 group-hover/logo:rotate-6"
+    <span className={`group/logo flex items-center ${className}`}>
+      <SklopiLogo
+        idPrefix="hdr"
+        className="h-9 w-auto sm:h-10 [&_[data-robot]]:origin-[793px_510px] [&_[data-robot]]:transition-transform [&_[data-robot]]:duration-300 [&_[data-robot]]:ease-[var(--ease-back)] group-hover/logo:[&_[data-robot]]:-rotate-6 motion-reduce:[&_[data-robot]]:transition-none"
       />
-      <span className="display text-3xl tracking-wide">INVENTO</span>
     </span>
   )
 }
@@ -60,7 +62,7 @@ export async function Header({ locale }: { locale: Locale }) {
             aria-hidden="true"
             className="bg-paper border-navy absolute inset-0 -z-10 -translate-y-2 scale-95 rounded-full border-[3px] opacity-0 shadow-[4px_4px_0_0_var(--color-navy)] transition duration-300 ease-[var(--ease-back)] group-data-[scrolled]/header:translate-y-0 group-data-[scrolled]/header:scale-100 group-data-[scrolled]/header:opacity-100 motion-reduce:transition-none"
           />
-          <Link href="/" aria-label="INVENTO, home" className="rounded-full">
+          <Link href="/" aria-label="SKLOPI, home" className="rounded-full">
             <Logo />
           </Link>
           <nav aria-label={t('main')} className="hidden lg:block">

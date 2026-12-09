@@ -2,6 +2,7 @@ import * as migration_20261125_212424_initial from './20261125_212424_initial';
 import * as migration_20261125_215641_orders_m3 from './20261125_215641_orders_m3';
 import * as migration_20261126_021637_storage_s3 from './20261126_021637_storage_s3';
 import * as migration_20261203_172141_contact_messages from './20261203_172141_contact_messages';
+import * as migration_20261209_204635_sklopi_brand from './20261209_204635_sklopi_brand';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261203_172141_contact_messages.up,
     down: migration_20261203_172141_contact_messages.down,
-    name: '20261203_172141_contact_messages'
+    name: '20261203_172141_contact_messages',
+  },
+  {
+    up: migration_20261209_204635_sklopi_brand.up,
+    down: migration_20261209_204635_sklopi_brand.down,
+    name: '20261209_204635_sklopi_brand'
   },
 ];

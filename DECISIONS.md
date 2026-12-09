@@ -216,6 +216,15 @@ Full review in `docs/QA_REPORT.md`.
   - Steps aside (fades, `inert`) while an element marked `data-sticker-avoid` is in the lower 45% of the screen: hero facts and buttons, a kit's price and buy column, the footer.
 - **Cart:** lines for kits that no longer exist are dropped, and quantities are clamped to the current per-line maximum after the cart loads.
 
+## Rename to SKLOPI and the new logo (2026-12-09)
+
+- **The owner chose the name SKLOPI** ("склопи", "put it together") and a logo: heavy capitals with a wooden robot head as the "O". Every name visitors see changed: header, footer, browser-tab titles, share image, Google data (JSON-LD), emails, admin title, seed text and the local database content.
+- **The logo is traced as SVG code, not embedded as a picture** (`src/components/brand/logo-art.ts`). The coordinates are the pixel positions measured on the owner's 1344×768 image; a pixel diff against the original overlaps at about 94 %, with differences of 1-2 px on edges. As code it stays sharp at any size, follows the text colour (paper on navy, navy on light) and can be split per letter for the footer animation. The robot's face always stays navy.
+- **One source for every use:** React (header, footer), the favicon and `docs/brand/` files (`pnpm export:brand`), and the share image (an SVG data URL inside `ImageResponse`). The favicon draws the head with thicker outlines so it reads at 16 px.
+- **Internal names keep "invento":** the repository, package, database, the cart and intro keys in the browser, CSS class names. Renaming the browser keys would empty every visitor's cart and replay the intro, and nobody sees them.
+- **Migration `20261209_204635_sklopi_brand`:** the Site settings name defaults to SKLOPI, and an existing "INVENTO" value is updated.
+- **Not renamed yet:** the printed kit guides and laser-cut files in `kits/`.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

@@ -343,7 +343,7 @@ const PAGES = {
       title: 'За нас',
       body: [
         { bold: DRAFT_MK },
-        { p: 'INVENTO прави дрвени комплети за градење за деца од 6 до 12 години. Секоја кутија е мала инженерска авантура: дрвени делови, јасни упатства и еден момент кога сè ќе „кликне“.' },
+        { p: 'SKLOPI прави дрвени комплети за градење за деца од 6 до 12 години. Секоја кутија е мала инженерска авантура: дрвени делови, јасни упатства и еден момент кога сè ќе „кликне“.' },
         { p: 'Кутиите ги изработуваме во мали серии, во соработка со локален мајстор за дрво. [Сопственикот: додадете ја вашата приказна.]' },
       ],
     },
@@ -351,7 +351,7 @@ const PAGES = {
       title: 'About',
       body: [
         { bold: DRAFT_EN },
-        { p: 'INVENTO makes wooden build-it-yourself kits for children aged 6 to 12. Every box is a small engineering adventure: wooden parts, clear instructions, and that moment when it all clicks.' },
+        { p: 'SKLOPI makes wooden build-it-yourself kits for children aged 6 to 12. Every box is a small engineering adventure: wooden parts, clear instructions, and that moment when it all clicks.' },
         { p: 'We make the boxes in small batches together with a local woodworker. [Owner: add your story here.]' },
       ],
     },
@@ -477,7 +477,7 @@ async function seedGlobals(payload: Payload) {
         shippingFlatFee: null,
         shippingNote: 'Цената на доставата ја потврдуваме на Viber.',
         orderSuccessNote: 'Ви благодариме! Ќе ви пишеме на Viber за да ја потврдиме нарачката и доставата. [Сопственикот: прилагодете го текстот.]',
-        siteName: 'INVENTO',
+        siteName: 'SKLOPI',
         siteDescription: 'Дрвени комплети за градење за љубопитни умови од 6 до 12 години.',
       },
     })
@@ -518,7 +518,7 @@ async function seedGlobals(payload: Payload) {
         heroWord2: 'ОТКРИВАЈ.',
         heroWord3: 'СОЗДАВАЈ.',
         heroSubline: 'Дрвени комплети за градење за љубопитни умови од 6 до 12 години.',
-        intro: 'Секоја INVENTO кутија е мала инженерска авантура: дрвени делови, јасни упатства и еден момент кога сè ќе „кликне“.',
+        intro: 'Секоја SKLOPI кутија е мала инженерска авантура: дрвени делови, јасни упатства и еден момент кога сè ќе „кликне“.',
         howItWorks: mkSteps.map(([title, body]) => ({ title, body })),
       },
     })
@@ -532,7 +532,7 @@ async function seedGlobals(payload: Payload) {
         heroWord2: 'DISCOVER.',
         heroWord3: 'CREATE.',
         heroSubline: 'Wooden build-it-yourself kits for curious minds aged 6 to 12.',
-        intro: 'Every INVENTO box is a small engineering adventure: wooden parts, clear instructions, and that moment when it all clicks.',
+        intro: 'Every SKLOPI box is a small engineering adventure: wooden parts, clear instructions, and that moment when it all clicks.',
         // Same array rows, English text (localized fields inside a non-localized array keep row ids).
         howItWorks: (created.howItWorks ?? []).map((row, i) => ({ id: row.id, title: enSteps[i][0], body: enSteps[i][1] })),
       },

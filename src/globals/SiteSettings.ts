@@ -120,7 +120,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'instagramHandle',
                   type: 'text',
-                  admin: { width: '50%', description: 'Without the @, e.g. invento.mk' },
+                  admin: { width: '50%', description: 'Without the @, e.g. sklopi.mk' },
                 },
                 { name: 'instagramUrl', type: 'text', admin: { width: '50%' } },
               ],
@@ -148,7 +148,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'SEO defaults',
           fields: [
-            { name: 'siteName', type: 'text', defaultValue: 'INVENTO', access: { update: isAdminField } },
+            { name: 'siteName', type: 'text', defaultValue: 'SKLOPI', access: { update: isAdminField } },
             { name: 'siteDescription', type: 'textarea', localized: true, maxLength: 200 },
             { name: 'defaultOgImage', type: 'upload', relationTo: 'media' },
           ],

@@ -35,7 +35,7 @@ const email = process.env.RESEND_API_KEY
   ? resendAdapter({
       apiKey: process.env.RESEND_API_KEY,
       defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'orders@example.com',
-      defaultFromName: process.env.EMAIL_FROM_NAME || 'INVENTO',
+      defaultFromName: process.env.EMAIL_FROM_NAME || 'SKLOPI',
     })
   : undefined
 
@@ -43,7 +43,7 @@ export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SITE_URL || '',
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · INVENTO admin' },
+    meta: { titleSuffix: ' · SKLOPI admin' },
     importMap: { baseDir: path.resolve(dirname) },
   },
   // Collection order defines the order inside each admin nav group.

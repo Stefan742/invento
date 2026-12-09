@@ -78,7 +78,7 @@ export async function sendCustomerConfirmation(payload: Payload, order: Order, s
         lines(order, 'mk').join('\n'),
         totalLine(order, 'mk'),
         successNote || 'Ќе ви пишеме на Viber за да ја потврдиме нарачката и доставата. Плаќате при достава.',
-        'INVENTO',
+        'SKLOPI',
       ]
     : [
         `Hi ${order.customerName},`,
@@ -86,11 +86,11 @@ export async function sendCustomerConfirmation(payload: Payload, order: Order, s
         lines(order, 'en').join('\n'),
         totalLine(order, 'en'),
         successNote || "We'll message you on Viber to confirm the order and delivery. You pay on delivery.",
-        'INVENTO',
+        'SKLOPI',
       ]
   await payload.sendEmail({
     to: order.email,
-    subject: mk ? `Вашата нарачка ${order.ref} · INVENTO` : `Your order ${order.ref} · INVENTO`,
+    subject: mk ? `Вашата нарачка ${order.ref} · SKLOPI` : `Your order ${order.ref} · SKLOPI`,
     text: body.join('\n\n'),
     html: html(body),
   })
