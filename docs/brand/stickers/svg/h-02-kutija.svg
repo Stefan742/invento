@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="50.0 50.0 918.0 918.0"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c"><circle cx="518" cy="518" r="380" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="14"/>
+    <circle cx="500" cy="500" r="380" fill="#00B4DB" stroke="#0D1B2A" stroke-width="14"/>
+    <circle cx="500" cy="500" r="338" fill="none" stroke="#0D1B2A" stroke-width="7" stroke-dasharray="1 24" stroke-linecap="round"/>
+    <path id="arc36" d="M 262 500 A 238 238 0 0 1 738 500" fill="none"/><text font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="92" fill="#0D1B2A" letter-spacing="7.36"><textPath href="#arc36" startOffset="50%" text-anchor="middle">КУТИЈА 02</textPath></text>
+    <g transform="translate(310 420)">
+    <path d="M-57 66.5 H-9.5 M-85.5 104.5 H-19 M-57 142.5 H-9.5" stroke="#0D1B2A" stroke-width="13.299999999999999" stroke-linecap="round"/>
+    <path d="M9.5 142.5 L28.5 85.5 L142.5 76 L190 28.5 L275.5 28.5 L304 80.75 L370.5 95 L375.25 142.5 Z" fill="#E9CEB0" stroke="#0D1B2A" stroke-width="11.399999999999999" stroke-linejoin="round"/>
+    <path d="M194.75 42.75 L266 42.75 L285 77.89999999999999 L175.75 77.89999999999999 Z" fill="#00B4DB" stroke="#0D1B2A" stroke-width="8.549999999999999" stroke-linejoin="round"/>
+    <path d="M28.5 112.1 H370.5" stroke="#FF7A00" stroke-width="15.2"/>
+    <circle cx="90.25" cy="147.25" r="45.599999999999994" fill="#0D1B2A"/><circle cx="90.25" cy="147.25" r="17.099999999999998" fill="#F2F2F2"/>
+    <circle cx="299.25" cy="147.25" r="45.599999999999994" fill="#0D1B2A"/><circle cx="299.25" cy="147.25" r="17.099999999999998" fill="#F2F2F2"/>
+  </g>
+    <path id="arc37" d="M 182 500 A 318 318 0 0 0 818 500" fill="none"/><text font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="64" fill="#0D1B2A" letter-spacing="5.12"><textPath href="#arc37" startOffset="50%" text-anchor="middle">ТРКАЧКА КОЛА</textPath></text></g></g></svg>

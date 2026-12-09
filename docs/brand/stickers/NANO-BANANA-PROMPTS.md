@@ -1,7 +1,8 @@
 # SKLOPI stickers: prompts for Nano Banana
 
-These are the illustrated stickers (38 prompts). The stickers with words (badges, word stickers,
-packaging and the Viber/Instagram pack) are already made as files in this folder, see `README.md`.
+These are the illustrated stickers (56 prompts). The stickers with words (badges, word stickers,
+packaging), Склопи's face reactions, the build-your-own sheet and the collector's passport are
+already made as files in this folder, see `README.md`.
 
 ## How to use
 
@@ -158,4 +159,73 @@ Each part has a simple cute face: two small navy dot eyes and a small smile, no 
 ```
 ```
 38 · A wooden pulley wheel hanging from a hook, with a navy rope over it lifting a small orange box, and a curved arrow showing the rope moving.
+```
+
+## A · Склопи in action (12)
+
+Full-body Склопи telling a little story, no words. Attach the character sheet to each one. These
+also work as Viber, WhatsApp and Instagram reactions.
+
+```
+39 · Склопи walking cheerfully with a parcel on its back, the parcel wrapped in brown paper with orange tape, small motion lines behind its feet (the "on its way" sticker).
+```
+```
+40 · Склопи riding a small rubber-band powered wooden racing car, both arms up in the air, speed lines behind the car, big happy expression.
+```
+```
+41 · Склопи flying through the air with arms spread like a superhero, launched by a small wooden catapult at the bottom corner, an orange marble flying next to it.
+```
+```
+42 · Склопи hiding inside an open cardboard box (navy outside, orange inside), only its eyes, the top of its head and the orange antenna ball peeking out over the edge, curious expression.
+```
+```
+43 · Склопи sanding a small plywood piece with a square of sandpaper, a small cloud of sawdust puffing out, focused expression with its tongue slightly out.
+```
+```
+44 · Склопи sitting relaxed on top of a giant yellow gear, legs dangling, one hand waving.
+```
+```
+45 · Склопи reading an open building-guide booklet held in both hands, one finger tracing the page, thoughtful expression, the booklet showing only simple drawings, no readable text.
+```
+```
+46 · Склопи hugging a finished small wooden catapult with both arms, eyes closed happily, a small heart floating above.
+```
+```
+47 · Склопи doing a victory dance on one leg, holding a teal wrench up high like a trophy, a few confetti pieces around.
+```
+```
+48 · Склопи pulling wooden kit parts out of an open box with excitement: a gear, a wooden peg and a plywood board flying up out of the box.
+```
+```
+49 · Склопи tripping over a rolling orange marble, comically falling forward with arms out, a small star of surprise above its head ("oops").
+```
+```
+50 · Склопи lying on its back on the floor, exhausted but happy after building, arms spread, next to a finished wooden racing car.
+```
+
+## E · Peeking Склопи (6)
+
+Made to stick on the edge of a laptop, notebook, box or door frame, so Склопи looks like it is
+climbing over. Each prompt says which side of the sticker is a perfectly straight edge: put that
+edge exactly on the edge of the laptop or box.
+
+Add this line to the style block for these six: `The [bottom / left] side of the sticker is one perfectly straight cut line, as if the character is behind an edge.`
+
+```
+51 · (straight bottom) Склопи peeking over a straight horizontal edge: only its head and its two hands are visible, the fingers gripping the edge, big curious eyes.
+```
+```
+52 · (straight left) Склопи peeking around a straight vertical edge from the left: half of its head, one eye, the antenna and one hand gripping the edge are visible, sneaky expression.
+```
+```
+53 · (straight bottom) Склопи hanging from a straight horizontal edge with one hand, its body dangling below the edge, the other hand waving happily.
+```
+```
+54 · (straight bottom) Склопи climbing up over a straight horizontal edge, one leg already over, pulling itself up, determined expression.
+```
+```
+55 · (straight bottom) Only the top of Склопи's head rising over a straight horizontal edge: the orange antenna ball, the top of the head and the two eyes looking left, very sneaky.
+```
+```
+56 · Склопи bursting out of a hole torn in a sheet of off-white paper, the torn paper edges curling outward around it, arms out, big excited expression.
 ```

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="-457.5 -461.6 913.4 934.6"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c"><g transform="rotate(-6) scale(2.8112449799196786) translate(-793.5 -383)">
+    <defs><clipPath id="face20"><rect x="699" y="332" width="189" height="174" rx="18"/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <line x1="793.5" y1="334" x2="793.5" y2="294" stroke="#0D1B2A" stroke-width="9"/><circle cx="793.5" cy="276.5" r="20.5" fill="#FF7A00" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="#E9CEB0"/>
+    <g clip-path="url(#face20)"><rect x="690" y="494" width="210" height="20" fill="#D5B68A"/></g>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="none" stroke="#0D1B2A" stroke-width="8"/>
+    <path d="M 732.5 394 L 756.5 408 L 732.5 422" fill="none" stroke="#0D1B2A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M 854.5 394 L 830.5 408 L 854.5 422" fill="none" stroke="#0D1B2A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M 762 432 H 825 Q 825 486 793.5 486 Q 762 486 762 432 Z" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="7" stroke-linejoin="round"/><path d="M 776 470 Q 793.5 455 811 470 Q 793.5 482 776 470 Z" fill="#FF7A00"/><path d="M 680 380 C 694.28 398.7 697 407.2 680 414 C 663 407.2 665.72 398.7 680 380 Z" fill="#00B4DB" stroke="#0D1B2A" stroke-width="4.760000000000001" stroke-linejoin="round"/><path d="M 906 380 C 920.28 398.7 923 407.2 906 414 C 889 407.2 891.72 398.7 906 380 Z" fill="#00B4DB" stroke="#0D1B2A" stroke-width="4.760000000000001" stroke-linejoin="round"/>
+  </g></g></g></svg>

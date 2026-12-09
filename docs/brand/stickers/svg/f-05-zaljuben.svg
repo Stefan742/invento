@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="-471.8 -408.2 947.8 846.5"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c"><g transform="rotate(0) scale(2.8112449799196786) translate(-793.5 -383)">
+    <defs><clipPath id="face24"><rect x="699" y="332" width="189" height="174" rx="18"/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <line x1="793.5" y1="334" x2="793.5" y2="296" stroke="#0D1B2A" stroke-width="9"/><path d="M 793.5 296.5 C 765 277 775.5 251.5 793.5 268 C 811.5 251.5 822 277 793.5 296.5 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="#E9CEB0"/>
+    <g clip-path="url(#face24)"><rect x="690" y="494" width="210" height="20" fill="#D5B68A"/></g>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="none" stroke="#0D1B2A" stroke-width="8"/>
+    <path d="M 744.5 420.3 C 719.8 403.4 728.9 381.3 744.5 395.6 C 760.1 381.3 769.2 403.4 744.5 420.3 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5" stroke-linejoin="round"/><path d="M 842.5 420.3 C 817.8 403.4 826.9 381.3 842.5 395.6 C 858.1 381.3 867.2 403.4 842.5 420.3 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5" stroke-linejoin="round"/><path d="M 766 436 Q 793.5 482 821 436 Z" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="7" stroke-linejoin="round"/><path d="M 781 459 Q 793.5 449 806 459 Q 793.5 471 781 459 Z" fill="#FF7A00"/><ellipse cx="722" cy="446" rx="13" ry="7" fill="#FF7A00" opacity="0.45"/><ellipse cx="865" cy="446" rx="13" ry="7" fill="#FF7A00" opacity="0.45"/><path d="M 925 342.1 C 904.1 327.8 911.8 309.1 925 321.2 C 938.2 309.1 945.9 327.8 925 342.1 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5"/><path d="M 660 328.8 C 644.8 318.4 650.4 304.8 660 313.6 C 669.6 304.8 675.2 318.4 660 328.8 Z" fill="#FFD166" stroke="#0D1B2A" stroke-width="4"/>
+  </g></g></g></svg>

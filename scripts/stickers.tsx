@@ -8,10 +8,10 @@
  * digital/ 512×512 transparent PNG + WebP (Viber, WhatsApp, Instagram)
  * svg/     the source art (needs the two Google fonts installed to show the text)
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { chromium } from '@playwright/test'
+import { chromium, type Page } from '@playwright/test'
 import { createElement, type ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
@@ -223,22 +223,6 @@ function hydraulicArm(x: number, y: number, s: number) {
   </g>`
 }
 
-function truck(x: number, y: number, s: number) {
-  const t = (v: number) => v * s
-  return `<g transform="translate(${x} ${y})" stroke="${NAVY}" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M${t(-70)} ${t(60)} H${t(-20)} M${t(-90)} ${t(100)} H${t(-25)} M${t(-70)} ${t(140)} H${t(-20)}" stroke-width="${t(13)}"/>
-    <rect x="${t(0)}" y="${t(20)}" width="${t(230)}" height="${t(150)}" rx="${t(12)}" fill="${ORANGE}" stroke-width="${t(12)}"/>
-    <path d="M${t(230)} ${t(60)} H${t(305)} L${t(350)} ${t(115)} V${t(170)} H${t(230)} Z" fill="${YELLOW}" stroke-width="${t(12)}"/>
-    <path d="M${t(250)} ${t(78)} H${t(298)} L${t(325)} ${t(115)} H${t(250)} Z" fill="${TEAL}" stroke-width="${t(8)}"/>
-    <circle cx="${t(70)}" cy="${t(178)}" r="${t(36)}" fill="${NAVY}"/><circle cx="${t(70)}" cy="${t(178)}" r="${t(13)}" fill="${PAPER}" stroke="none"/>
-    <circle cx="${t(285)}" cy="${t(178)}" r="${t(36)}" fill="${NAVY}"/><circle cx="${t(285)}" cy="${t(178)}" r="${t(13)}" fill="${PAPER}" stroke="none"/>
-  </g>`
-}
-
-function check(cx: number, cy: number, r: number) {
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${TEAL}" stroke="${NAVY}" stroke-width="${r * 0.14}"/><path d="M ${cx - r * 0.45} ${cy + r * 0.02} L ${cx - r * 0.1} ${cy + r * 0.36} L ${cx + r * 0.5} ${cy - r * 0.34}" fill="none" stroke="${NAVY}" stroke-width="${r * 0.22}" stroke-linecap="round" stroke-linejoin="round"/>`
-}
-
 function heart(cx: number, cy: number, s: number, fill = ORANGE) {
   return `<path d="${heartPath(cx, cy, s)}" fill="${fill}" stroke="${NAVY}" stroke-width="${s * 0.16}" stroke-linejoin="round"/>`
 }
@@ -376,28 +360,243 @@ add(P, '7-06-podarok', 'Подарок: За / Од', `
   ${text('ОД:', { x: 300, y: 680, size: 90, anchor: 'start' })}<line x1="420" y1="685" x2="880" y2="685" stroke="${NAVY}" stroke-width="7" stroke-linecap="round"/>
   ${robot({ cx: 800, cy: 330, w: 170, eyes: 'happy', mouth: 'smile', tilt: 10 })}`)
 
-// Group 8 · Viber / Instagram pack (Склопи's head + speech bubble)
-const V = '8-reactions'
-function reaction(say: string, eyes: Eyes, mouth: Mouth, prop = '', size = 120) {
-  return `
-    <path d="M 460 120 H 900 a 70 70 0 0 1 70 70 V 330 a 70 70 0 0 1 -70 70 H 600 L 470 470 L 500 400 H 460 a 70 70 0 0 1 -70 -70 V 190 a 70 70 0 0 1 70 -70 Z" fill="${NAVY}" transform="translate(12 12)"/>
-    <path d="M 460 120 H 900 a 70 70 0 0 1 70 70 V 330 a 70 70 0 0 1 -70 70 H 600 L 470 470 L 500 400 H 460 a 70 70 0 0 1 -70 -70 V 190 a 70 70 0 0 1 70 -70 Z" fill="${PAPER}" stroke="${NAVY}" stroke-width="14" stroke-linejoin="round"/>
-    ${text(say, { x: 680, y: 260 + size * 0.36, size, fit: 500 })}
-    ${robot({ cx: 290, cy: 600, w: 440, eyes, mouth, tilt: -4 })}
-    ${prop}`
-}
-add(V, '8-01-zdravo', 'Здраво!', reaction('ЗДРАВО!', 'happy', 'smile',
-  `<path d="M 540 560 q 40 30 0 70 M 590 530 q 60 55 0 130" fill="none" stroke="${NAVY}" stroke-width="18" stroke-linecap="round"/>`))
-add(V, '8-02-narachano', 'Нарачано!', reaction('НАРАЧАНО!', 'pill', 'smile', check(560, 760, 90)))
-add(V, '8-03-se-pakuva', 'Се пакува...', reaction('СЕ ПАКУВА...', 'pill', 'o', illus(Box, { open: false }, 500, 560, 300, 300), 104))
-add(V, '8-04-na-pat-e', 'На пат е!', reaction('НА ПАТ Е!', 'happy', 'smile', truck(560, 700, 0.95)))
-add(V, '8-05-stigna', 'Стигна!', reaction('СТИГНА!', 'star', 'smile', illus(Box, { open: true }, 500, 520, 330, 330)))
-add(V, '8-06-blagodaram', 'Благодарам!', reaction('БЛАГОДАРАМ!', 'heart', 'smile', heart(580, 640, 56) + heart(660, 770, 38, YELLOW) + heart(540, 830, 28, TEAL), 112))
-add(V, '8-07-ok', 'OK', reaction('OK', 'wink', 'smile', sparkle(590, 600, 40, YELLOW), 200))
-add(V, '8-08-super', 'Супер!', reaction('СУПЕР!', 'star', 'smile', sparkle(580, 600, 50, YELLOW) + sparkle(640, 760, 34, ORANGE) + sparkle(540, 850, 26, TEAL)))
+// Group F · Склопи's faces (die-cut head only, no words)
+type FaceEyes = 'pill' | 'laugh' | 'cry' | 'angry' | 'closed' | 'wide' | 'shades' | 'up' | 'spiral' | 'small' | 'heart' | 'star' | 'happy' | 'wink'
+type FaceMouth = 'o' | 'laugh' | 'frown' | 'grit' | 'wavy' | 'tongue' | 'bigO' | 'tiny' | 'smirk' | 'smile'
+type Face = { eyes: FaceEyes; mouth: FaceMouth; antenna?: 'ball' | 'glow' | 'heart' | 'bent'; extras?: string; tilt?: number }
 
-// unused imports would fail lint; Marble is kept for future stickers
-void Marble
+const drop = (x: number, y: number, s: number, fill = TEAL) =>
+  `<path d="M ${x} ${y} C ${x + 0.42 * s} ${y + 0.55 * s} ${x + 0.5 * s} ${y + 0.8 * s} ${x} ${y + s} C ${x - 0.5 * s} ${y + 0.8 * s} ${x - 0.42 * s} ${y + 0.55 * s} ${x} ${y} Z" fill="${fill}" stroke="${NAVY}" stroke-width="${s * 0.14}" stroke-linejoin="round"/>`
+
+/** Склопи's head with a full range of expressions, drawn in the logo's coordinates. */
+function face(f: Face, w = 700) {
+  const L = 744.5
+  const R = 842.5
+  const n = (d: string, sw = 10) => `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
+  const pill = (x: number, y = 383, h = 50) => `<rect x="${x - 11.5}" y="${y}" width="23" height="${h}" rx="11.5" fill="${NAVY}"/>`
+  const eyes: Record<FaceEyes, string> = {
+    pill: pill(L) + pill(R),
+    laugh: n(`M ${L - 12} 394 L ${L + 12} 408 L ${L - 12} 422`) + n(`M ${R + 12} 394 L ${R - 12} 408 L ${R + 12} 422`),
+    cry: n(`M ${L - 15} 404 Q ${L} 420 ${L + 15} 404`) + n(`M ${R - 15} 404 Q ${R} 420 ${R + 15} 404`),
+    angry: pill(L, 392, 40) + pill(R, 392, 40) + n(`M ${L - 22} 370 L ${L + 18} 386`, 11) + n(`M ${R + 22} 370 L ${R - 18} 386`, 11),
+    closed: n(`M ${L - 14} 412 H ${L + 14}`) + n(`M ${R - 14} 412 H ${R + 14}`),
+    wide: [L, R].map((x) => `<circle cx="${x}" cy="404" r="19" fill="${PAPER}" stroke="${NAVY}" stroke-width="7"/><circle cx="${x}" cy="406" r="7" fill="${NAVY}"/>`).join(''),
+    shades: `<path d="M 718 392 H 770 Q 772 430 744 432 Q 716 430 718 392 Z M 816 392 H 868 Q 870 430 842 432 Q 814 430 816 392 Z" fill="${NAVY}" stroke="${NAVY}" stroke-width="6" stroke-linejoin="round"/>${n('M 770 398 H 816', 7)}<path d="M 728 400 l 12 -2 M 826 400 l 12 -2" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`,
+    up: pill(L + 6, 376, 42) + pill(R + 6, 376, 42),
+    spiral: [L, R].map((x) => n(`M ${x} 408 m -3 0 a 3 3 0 1 1 6 0 a 7 7 0 1 1 -14 0 a 11 11 0 1 1 22 0 a 15 15 0 1 1 -30 0`, 5)).join(''),
+    small: pill(L) + pill(R, 393, 30),
+    heart: `<path d="${heartPath(L, 406, 26)}" fill="${ORANGE}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/><path d="${heartPath(R, 406, 26)}" fill="${ORANGE}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/>`,
+    star: [L, R].map((x) => `<polygon points="${starPoints(x, 408, 26, 11)}" fill="${YELLOW}" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/>`).join(''),
+    happy: n(`M ${L - 14} 418 Q ${L} 390 ${L + 14} 418`, 11) + n(`M ${R - 14} 418 Q ${R} 390 ${R + 14} 418`, 11),
+    wink: pill(L) + n(`M ${R - 14} 418 Q ${R} 390 ${R + 14} 418`, 11),
+  }
+  const tongue = `<path d="M 781 459 Q 793.5 449 806 459 Q 793.5 471 781 459 Z" fill="${ORANGE}"/>`
+  const mouths: Record<FaceMouth, string> = {
+    o: `<circle cx="793.5" cy="445.5" r="21.5" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/>`,
+    smile: `<path d="M 766 436 Q 793.5 482 821 436 Z" fill="${NAVY}" stroke="${NAVY}" stroke-width="7" stroke-linejoin="round"/>${tongue}`,
+    laugh: `<path d="M 762 432 H 825 Q 825 486 793.5 486 Q 762 486 762 432 Z" fill="${NAVY}" stroke="${NAVY}" stroke-width="7" stroke-linejoin="round"/><path d="M 776 470 Q 793.5 455 811 470 Q 793.5 482 776 470 Z" fill="${ORANGE}"/>`,
+    frown: n('M 772 460 Q 793.5 434 815 460', 9),
+    grit: `<rect x="768" y="436" width="51" height="22" rx="6" fill="${PAPER}" stroke="${NAVY}" stroke-width="7"/>${n('M 785 437 V 457 M 802 437 V 457', 5)}`,
+    wavy: n('M 768 448 q 6.5 -9 13 0 t 13 0 t 13 0 t 13 0', 7),
+    tongue: `${n('M 772 440 Q 793.5 462 815 440', 9)}<path d="M 790 452 Q 790 478 803 478 Q 816 478 814 450" fill="${ORANGE}" stroke="${NAVY}" stroke-width="6" stroke-linejoin="round"/>`,
+    bigO: `<ellipse cx="793.5" cy="452" rx="18" ry="26" fill="${NAVY}"/>`,
+    tiny: `<circle cx="793.5" cy="448" r="8" fill="${NAVY}"/>`,
+    smirk: n('M 774 450 Q 798 462 816 438', 9),
+  }
+  const ball = `<circle cx="793.5" cy="276.5" r="20.5" fill="${ORANGE}" stroke="${NAVY}" stroke-width="8"/>`
+  const antenna = {
+    ball: `<line x1="793.5" y1="334" x2="793.5" y2="294" stroke="${NAVY}" stroke-width="9"/>${ball}`,
+    glow: `<line x1="793.5" y1="334" x2="793.5" y2="294" stroke="${NAVY}" stroke-width="9"/>${[0, 45, 90, 135, 180]
+      .map((a) => {
+        const r = ((a + 180) * Math.PI) / 180
+        return n(`M ${793.5 + Math.cos(r) * 34} ${276.5 + Math.sin(r) * 34} L ${793.5 + Math.cos(r) * 52} ${276.5 + Math.sin(r) * 52}`, 7)
+      })
+      .join('')}<circle cx="793.5" cy="276.5" r="20.5" fill="${YELLOW}" stroke="${NAVY}" stroke-width="8"/>`,
+    heart: `<line x1="793.5" y1="334" x2="793.5" y2="296" stroke="${NAVY}" stroke-width="9"/><path d="${heartPath(793.5, 280, 30)}" fill="${ORANGE}" stroke="${NAVY}" stroke-width="7" stroke-linejoin="round"/>`,
+    bent: `${n('M 793.5 334 L 793.5 318 L 806 306 L 786 296 L 800 286', 9)}<circle cx="804" cy="268" r="20.5" fill="${ORANGE}" stroke="${NAVY}" stroke-width="8"/>`,
+  }[f.antenna ?? 'ball']
+  const clip = nextId('face')
+  const head = `x="699" y="332" width="189" height="174" rx="18"`
+  const k = w / 249
+  return `<g transform="rotate(${f.tilt ?? 0}) scale(${k}) translate(-793.5 -383)">
+    <defs><clipPath id="${clip}"><rect ${head}/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/>
+    ${antenna}
+    <rect ${head} fill="${WOOD}"/>
+    <g clip-path="url(#${clip})"><rect x="690" y="494" width="210" height="20" fill="${WOOD_SHADE}"/></g>
+    <rect ${head} fill="none" stroke="${NAVY}" stroke-width="8"/>
+    ${eyes[f.eyes]}${mouths[f.mouth]}${f.extras ?? ''}
+  </g>`
+}
+
+const blush = `<ellipse cx="722" cy="446" rx="13" ry="7" fill="${ORANGE}" opacity="0.45"/><ellipse cx="865" cy="446" rx="13" ry="7" fill="${ORANGE}" opacity="0.45"/>`
+const zText = (x: number, y: number, s: number) => `<text x="${x}" y="${y}" font-family="${FONT}" font-weight="800" font-size="${s}" fill="${NAVY}" stroke="${PAPER}" stroke-width="${s * 0.12}" paint-order="stroke">Z</text>`
+const qMark = (x: number, y: number, s: number, rot = 0) => `<text x="${x}" y="${y}" font-family="${FONT}" font-weight="800" font-size="${s}" fill="${TEAL}" stroke="${NAVY}" stroke-width="${s * 0.1}" stroke-linejoin="round" paint-order="stroke" transform="rotate(${rot} ${x} ${y})">?</text>`
+const puff = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${PAPER}" stroke="${NAVY}" stroke-width="5"/>`
+
+const F = 'F-faces'
+const faces: [string, string, Face][] = [
+  ['f-01-se-smee', 'Се смее', { eyes: 'laugh', mouth: 'laugh', tilt: -6, extras: drop(680, 380, 34) + drop(906, 380, 34) }],
+  ['f-02-plache', 'Плаче', { eyes: 'cry', mouth: 'frown', extras: drop(736, 432, 30) + drop(851, 432, 30) + drop(722, 488, 22) + drop(866, 486, 22) }],
+  ['f-03-lut', 'Лут', { eyes: 'angry', mouth: 'grit', extras: puff(655, 365, 15) + puff(637, 338, 11) + puff(931, 365, 15) + puff(949, 338, 11) }],
+  ['f-04-pospan', 'Поспан', { eyes: 'closed', mouth: 'tiny', tilt: 6, extras: zText(900, 330, 46) + zText(935, 285, 58) + zText(975, 232, 72) }],
+  ['f-05-zaljuben', 'Заљубен', { eyes: 'heart', mouth: 'smile', antenna: 'heart', extras: blush + `<path d="${heartPath(925, 330, 22)}" fill="${ORANGE}" stroke="${NAVY}" stroke-width="5"/><path d="${heartPath(660, 320, 16)}" fill="${YELLOW}" stroke="${NAVY}" stroke-width="4"/>` }],
+  ['f-06-shokiran', 'Шокиран', { eyes: 'wide', mouth: 'bigO', antenna: 'bent', extras: `<path d="M 690 330 l -22 -18 M 700 316 l -10 -26 M 897 330 l 22 -18 M 887 316 l 10 -26" stroke="${NAVY}" stroke-width="7" stroke-linecap="round"/>` }],
+  ['f-07-kul', 'Кул', { eyes: 'shades', mouth: 'smirk', tilt: -5 }],
+  ['f-08-namignuva', 'Намигнува', { eyes: 'wink', mouth: 'tongue', tilt: 5, extras: blush }],
+  ['f-09-razmisluva', 'Размислува', { eyes: 'up', mouth: 'wavy', antenna: 'glow' }],
+  ['f-10-zashemeten', 'Зашеметен', { eyes: 'spiral', mouth: 'wavy', antenna: 'bent', extras: `<ellipse cx="793.5" cy="318" rx="120" ry="26" fill="none" stroke="${NAVY}" stroke-width="5" stroke-dasharray="10 12"/>` + [690, 800, 900].map((x, i) => `<polygon points="${starPoints(x, 318 + (i === 1 ? 24 : -8), 17, 7)}" fill="${YELLOW}" stroke="${NAVY}" stroke-width="4" stroke-linejoin="round"/>`).join('') }],
+  ['f-11-nervozen', 'Нервозен', { eyes: 'pill', mouth: 'wavy', extras: blush + drop(880, 330, 40) }],
+  ['f-12-gord', 'Горд', { eyes: 'happy', mouth: 'smile', tilt: -8, extras: blush }],
+  ['f-13-zbunet', 'Збунет', { eyes: 'small', mouth: 'wavy', tilt: 8, extras: qMark(905, 320, 90, 12) + qMark(660, 300, 60, -12) }],
+  ['f-14-yvezdeni-ochi', 'Ѕвездени очи', { eyes: 'star', mouth: 'laugh', antenna: 'glow' }],
+]
+for (const [id, label, f] of faces) add(F, id, label, face(f))
+
+// Group H · collector's passport: one round stamp per box, to stick in the passport's slots
+const H = 'H-passport'
+const KITS = [
+  { n: '01', name: 'Мини катапулта', color: ORANGE, icon: illus(Catapult, {}, 300, 330, 400, 320) },
+  { n: '02', name: 'Тркачка кола', color: TEAL, icon: racingCar(310, 420, 0.95) },
+]
+for (const k of KITS)
+  add(H, `h-${k.n}-kutija`, `Кутија ${k.n} · ${k.name}`, badge({ shape: 'circle', color: k.color, arc: `КУТИЈА ${k.n}`, icon: k.icon }) +
+    arcText(k.name.toUpperCase(), { cx: 500, cy: 500, r: 318, size: 64, bottom: true }))
+
+/* ---------- G · build-your-own-Склопи sheet (A5) and H · passport card ----------------------- */
+
+const dowel = (d: string, fill = WOOD) =>
+  `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`
+const joint = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${ORANGE}" stroke="${NAVY}" stroke-width="9"/>`
+const hand = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="34" fill="${WOOD}" stroke="${NAVY}" stroke-width="10"/><circle cx="${x + 12}" cy="${y - 30}" r="13" fill="${WOOD}" stroke="${NAVY}" stroke-width="8"/>`
+const foot = `<rect x="-50" y="88" width="120" height="48" rx="18" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="10"/>`
+const torso = (inner: string, rx = 22) => `
+  <rect x="-168" y="-100" width="22" height="34" rx="5" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/><rect x="-168" y="20" width="22" height="34" rx="5" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/>
+  <rect x="146" y="-100" width="22" height="34" rx="5" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/><rect x="146" y="20" width="22" height="34" rx="5" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/>
+  <rect x="-40" y="-152" width="80" height="26" rx="6" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="8"/>
+  <rect x="-150" y="-130" width="300" height="260" rx="${rx}" fill="${WOOD}"/>
+  <rect x="${-140 + rx * 0.6}" y="96" width="${280 - rx * 1.2}" height="26" rx="12" fill="${WOOD_SHADE}"/>
+  <rect x="-150" y="-130" width="300" height="260" rx="${rx}" fill="none" stroke="${NAVY}" stroke-width="12"/>
+  ${inner}`
+const bolt = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="11" fill="${PAPER}" stroke="${NAVY}" stroke-width="6"/><path d="M ${x - 6} ${y - 6} L ${x + 6} ${y + 6}" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`
+const corners = [[-118, -98], [118, -98], [-118, 76], [118, 76]].map(([x, y]) => bolt(x, y)).join('')
+
+const PARTS: [number, number, string][] = [
+  // heads
+  [270, 700, robot({ cx: 0, cy: 0, w: 340, eyes: 'pill', mouth: 'o' })],
+  [700, 700, robot({ cx: 0, cy: 0, w: 340, eyes: 'happy', mouth: 'smile' })],
+  // propeller hat
+  [1170, 660, `
+    <ellipse cx="-58" cy="-118" rx="62" ry="18" fill="${YELLOW}" stroke="${NAVY}" stroke-width="9"/><ellipse cx="58" cy="-118" rx="62" ry="18" fill="${YELLOW}" stroke="${NAVY}" stroke-width="9"/>
+    <rect x="-8" y="-118" width="16" height="64" fill="${NAVY}"/><circle cx="0" cy="-118" r="15" fill="${ORANGE}" stroke="${NAVY}" stroke-width="8"/>
+    <path d="M -110 40 A 110 100 0 0 1 110 40 Z" fill="${TEAL}" stroke="${NAVY}" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M -36 40 Q -32 -50 0 -60 Q 32 -50 36 40 Z" fill="${ORANGE}" stroke="${NAVY}" stroke-width="9" stroke-linejoin="round"/>
+    <rect x="-135" y="30" width="270" height="30" rx="14" fill="${YELLOW}" stroke="${NAVY}" stroke-width="10"/>`],
+  // bodies
+  [240, 1110, torso(`${gear(0, -10, 78, YELLOW)}${corners}`)],
+  [620, 1110, torso(`<rect x="-100" y="-96" width="200" height="120" rx="16" fill="${TEAL}" stroke="${NAVY}" stroke-width="10"/>
+    <path d="M -80 -36 H -38 L -22 -72 L -2 0 L 16 -50 L 30 -36 H 80" fill="none" stroke="${PAPER}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-60" cy="66" r="18" fill="${ORANGE}" stroke="${NAVY}" stroke-width="8"/><circle cx="0" cy="66" r="18" fill="${YELLOW}" stroke="${NAVY}" stroke-width="8"/><circle cx="60" cy="66" r="18" fill="${PAPER}" stroke="${NAVY}" stroke-width="8"/>`)],
+  [1000, 1110, torso(`<rect x="-72" y="-62" width="144" height="150" rx="20" fill="${ORANGE}" stroke="${NAVY}" stroke-width="10"/>
+    <circle cx="44" cy="14" r="11" fill="${NAVY}"/>
+    <path d="M -50 -40 H 50" stroke="${NAVY}" stroke-width="6" stroke-linecap="round" opacity="0.5"/>`, 70)],
+  // jetpack
+  [1330, 1100, `
+    <path d="M -95 112 Q -60 215 -25 112 Z M 25 112 Q 60 215 95 112 Z" fill="${ORANGE}" stroke="${NAVY}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M -80 112 Q -60 170 -40 112 Z M 40 112 Q 60 170 80 112 Z" fill="${YELLOW}"/>
+    <rect x="-82" y="86" width="44" height="30" rx="6" fill="${NAVY}"/><rect x="38" y="86" width="44" height="30" rx="6" fill="${NAVY}"/>
+    <rect x="-26" y="-70" width="52" height="120" rx="10" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="9"/>
+    <rect x="-112" y="-125" width="94" height="220" rx="44" fill="${ORANGE}" stroke="${NAVY}" stroke-width="10"/>
+    <rect x="18" y="-125" width="94" height="220" rx="44" fill="${ORANGE}" stroke="${NAVY}" stroke-width="10"/>
+    <path d="M -96 -60 H -34 M 34 -60 H 96" stroke="${NAVY}" stroke-width="7" stroke-linecap="round"/>`],
+  // arms
+  [172, 1450, `${dowel('M -100 0 H 95')}${joint(-110, 0, 30)}${joint(0, 0, 21)}${hand(120, 0)}`],
+  [548, 1450, `<g transform="scale(-1 1)">${dowel('M -100 0 H 95')}${joint(-110, 0, 30)}${joint(0, 0, 21)}${hand(120, 0)}</g>`],
+  [880, 1470, `${dowel('M -120 40 L 10 40 L 55 -80')}${joint(-130, 40, 30)}${joint(10, 40, 21)}${hand(62, -112)}
+    <path d="M 115 -150 q 25 20 10 50 M 140 -175 q 40 35 15 85" fill="none" stroke="${NAVY}" stroke-width="9" stroke-linecap="round"/>`],
+  [1230, 1450, `${dowel('M -100 0 H 80')}${joint(-110, 0, 30)}${joint(-5, 0, 21)}
+    <path d="M 85 -12 Q 140 -58 171 -16 M 85 12 Q 140 58 171 16" fill="none" stroke="${NAVY}" stroke-width="34" stroke-linecap="round"/>
+    <path d="M 85 -12 Q 140 -58 171 -16 M 85 12 Q 140 58 171 16" fill="none" stroke="${TEAL}" stroke-width="16" stroke-linecap="round"/>${joint(87, 0, 20)}`],
+  // legs
+  [130, 1770, `${dowel('M 0 -110 V 82')}${joint(0, -126, 26)}${joint(0, -15, 20)}${foot}`],
+  [310, 1770, `<g transform="scale(-1 1)">${dowel('M 0 -110 V 82')}${joint(0, -126, 26)}${joint(0, -15, 20)}${foot}</g>`],
+  [490, 1770, `<path d="M 0 -104 l 42 15 l -84 26 l 84 26 l -84 26 l 84 26 l -84 26 l 42 15" fill="none" stroke="${NAVY}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 0 -104 l 42 15 l -84 26 l 84 26 l -84 26 l 84 26 l -84 26 l 42 15" fill="none" stroke="${TEAL}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>${joint(0, -126, 26)}${foot}`],
+  [790, 1790, `<rect x="-160" y="-70" width="320" height="44" rx="14" fill="${WOOD_DARK}" stroke="${NAVY}" stroke-width="10"/>
+    ${[-100, 100].map((x) => `<circle cx="${x}" cy="10" r="62" fill="${NAVY}"/><circle cx="${x}" cy="10" r="24" fill="${PAPER}"/><circle cx="${x}" cy="10" r="9" fill="${ORANGE}"/>`).join('')}`],
+  // cape
+  [1190, 1780, `<path d="M -110 -150 Q 0 -122 110 -150 L 150 135 Q 75 105 0 145 Q -75 105 -150 135 Z" fill="${ORANGE}" stroke="${NAVY}" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M -60 -120 L -80 110 M 60 -120 L 80 110" stroke="${NAVY}" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+    <circle cx="-100" cy="-145" r="16" fill="${YELLOW}" stroke="${NAVY}" stroke-width="8"/><circle cx="100" cy="-145" r="16" fill="${YELLOW}" stroke="${NAVY}" stroke-width="8"/>`],
+  // small extras
+  [160, 2010, `<path d="M 0 0 L -82 -46 L -82 46 Z M 0 0 L 82 -46 L 82 46 Z" fill="${TEAL}" stroke="${NAVY}" stroke-width="10" stroke-linejoin="round"/><rect x="-20" y="-24" width="40" height="48" rx="10" fill="${YELLOW}" stroke="${NAVY}" stroke-width="9"/>`],
+  [380, 2010, gear(0, 0, 70, YELLOW, NAVY, 10)],
+  [560, 2010, gear(0, 0, 56, TEAL, NAVY, 8)],
+  [720, 2010, heart(0, 8, 62)],
+  [880, 2010, `<polygon points="${starPoints(0, 6, 64, 28)}" fill="${YELLOW}" stroke="${NAVY}" stroke-width="10" stroke-linejoin="round"/>`],
+  [1030, 2010, illus(Marble, {}, -58, -58, 116, 116)],
+  [1180, 2010, illus(Gear, { fill: ORANGE }, -60, -60, 120, 120)],
+  [1330, 2010, `${robot({ cx: 0, cy: 0, w: 130, eyes: 'wink', mouth: 'smile' })}`],
+]
+
+/** `forCutting`: no white page behind the parts, so the printer can find each part's cut line. */
+function buildSheetSvg(forCutting = false) {
+  const logo = partsToSvg(glyphs(PAPER, 'sheet').flatMap((g) => g.parts))
+  const s = 560 / 972
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 2100" width="1748" height="2480"><defs>${filter}</defs>
+    ${forCutting ? '' : '<rect width="1480" height="2100" fill="#FFFFFF"/>'}
+    <rect width="1480" height="380" fill="${NAVY}"/>
+    <g transform="translate(80 60) scale(${s}) translate(-186 -246)">${logo}</g>
+    ${text('СКЛОПИ ГО СКЛОПИ!', { x: 80, y: 330, size: 116, fill: YELLOW, anchor: 'start' })}
+    ${robot({ cx: 1220, cy: 190, w: 250, eyes: 'happy', mouth: 'smile', tilt: 8, ink: PAPER })}
+    ${text('Одлепи ги деловите и направи свој робот!', { x: 740, y: 470, size: 60, fill: NAVY })}
+    ${PARTS.map(([x, y, art]) => `<g transform="translate(${x} ${y})"><g filter="url(#cut)">${art}</g></g>`).join('\n')}
+  </svg>`
+}
+
+/** Passport card, A6 landscape (148 × 105 mm) plus 3 mm bleed; 1 unit = 0.1 mm. */
+function passportSvgs() {
+  const W = 1540
+  const Hh = 1110
+  const logo = partsToSvg(glyphs(PAPER, 'pass').flatMap((g) => g.parts))
+  const s = 520 / 972
+  const line = (x: number, y: number, label: string, len: number) =>
+    `${text(label, { x, y, size: 58, fill: PAPER, anchor: 'start' })}<line x1="${x + label.length * 30 + 20}" y1="${y + 6}" x2="${x + label.length * 30 + 20 + len}" y2="${y + 6}" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/>`
+  const front = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}">
+    <rect width="${W}" height="${Hh}" fill="${NAVY}"/>
+    <circle cx="1260" cy="860" r="420" fill="${NAVY2}"/>
+    <g transform="translate(120 120) scale(${s}) translate(-186 -246)">${logo}</g>
+    ${text('ПАСОШ НА ИНЖЕНЕР', { x: 120, y: 420, size: 104, fill: YELLOW, anchor: 'start' })}
+    ${line(120, 580, 'Име:', 560)}
+    ${line(120, 700, 'Возраст:', 420)}
+    ${line(120, 820, 'Почнав на:', 360)}
+    ${text('Собери ги сите кутии!', { x: 120, y: 975, size: 64, fill: ORANGE, anchor: 'start' })}
+    ${robot({ cx: 1180, cy: 600, w: 420, eyes: 'happy', mouth: 'smile', tilt: -6 })}
+  </svg>`
+  const slots = [
+    ['01', 'Мини катапулта'],
+    ['02', 'Тркачка кола'],
+    ['03', 'Наскоро'],
+    ['04', 'Наскоро'],
+    ['05', 'Наскоро'],
+    ['06', 'Наскоро'],
+  ]
+  const back = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}">
+    <rect width="${W}" height="${Hh}" fill="${PAPER}"/>
+    ${text('МОИ КУТИИ', { x: W / 2, y: 190, size: 96, fill: NAVY })}
+    ${slots
+      .map(([n, name], i) => {
+        const cx = 345 + (i % 3) * 425
+        const cy = 400 + Math.floor(i / 3) * 370
+        return `<circle cx="${cx}" cy="${cy}" r="135" fill="#FFFFFF" stroke="${NAVY}" stroke-width="6" stroke-dasharray="16 14"/>
+          <g opacity="0.13">${text(n, { x: cx, y: cy + 50, size: 150, fill: NAVY })}</g>
+          ${text(`${n} · ${name}`, { x: cx, y: cy + 195, size: 46, fill: NAVY })}`
+      })
+      .join('')}
+  </svg>`
+  return { front, back, W, H: Hh }
+}
 
 /* ---------- rendering ---------------------------------------------------------------------- */
 
@@ -414,12 +613,23 @@ function svgDoc(s: Sticker) {
   return `<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="0 0 1000 1000"><defs>${filter}</defs><g filter="url(#cut)"><g id="c">${s.svg}</g></g></svg>`
 }
 
+/** Screenshot of the rendered SVG by its box (no "element is stable" wait, which big filters trip). */
+async function shot(page: Page, opts: { path?: string; omitBackground?: boolean }) {
+  const box = await page.locator('#host > svg').boundingBox()
+  if (!box) throw new Error('nothing rendered')
+  return page.screenshot({ ...opts, clip: { x: box.x, y: box.y, width: box.width, height: box.height }, timeout: 120_000 })
+}
+
 async function main() {
-  for (const d of ['svg', 'print', 'digital']) mkdirSync(path.join(OUT, d), { recursive: true })
+  // Start clean, so stickers removed from the list do not linger.
+  for (const d of ['svg', 'print', 'digital', 'sheets']) {
+    rmSync(path.join(OUT, d), { recursive: true, force: true })
+    mkdirSync(path.join(OUT, d), { recursive: true })
+  }
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 2600, height: 2600 } })
   await page.setContent(
-    `<!doctype html><html><head><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&display=block" rel="stylesheet"><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body><div id="host"></div><span style="font-family:'Fira Sans Extra Condensed';font-weight:800">ГРАДИ ЏЅЌЃЉЊ abc</span></body></html>`,
+    `<!doctype html><html><head><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&display=block" rel="stylesheet"><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body><div id="host"></div><span style="position:absolute;left:-9999px;font-family:'Fira Sans Extra Condensed';font-weight:800">ГРАДИ ЏЅЌЃЉЊ abc</span></body></html>`,
   )
   await page.evaluate(async () => {
     await document.fonts.load("800 100px 'Fira Sans Extra Condensed'", 'ГРАДИ ЏЅЌЃЉЊ OK')
@@ -444,7 +654,7 @@ async function main() {
     }, doc)
     const final = doc.replace('viewBox="0 0 1000 1000"', `viewBox="${box.x.toFixed(1)} ${box.y.toFixed(1)} ${box.w.toFixed(1)} ${box.h.toFixed(1)}"`)
     writeFileSync(path.join(OUT, 'svg', `${s.id}.svg`), final)
-    const png = await page.locator('#host > svg').screenshot({ omitBackground: true })
+    const png = await shot(page, { omitBackground: true })
     const trimmed = await sharp(png).trim({ threshold: 1 }).png().toBuffer()
     const printFile = path.join(OUT, 'print', `${s.id}.png`)
     await sharp(trimmed).extend({ top: 24, bottom: 24, left: 24, right: 24, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(printFile)
@@ -477,6 +687,34 @@ async function main() {
     .composite(tiles)
     .png()
     .toFile(path.join(OUT, 'contact-sheet.png'))
+  // G · build-your-own sheet, A5 at 300 dpi (kiss-cut: the white edges are the cut lines).
+  const sheetSvg = buildSheetSvg()
+  writeFileSync(path.join(OUT, 'sheets', 'build-your-own-sklopi.svg'), sheetSvg)
+  await page.evaluate((markup) => (document.getElementById('host')!.innerHTML = markup), sheetSvg)
+  await shot(page, { path: path.join(OUT, 'sheets', 'build-your-own-sklopi-A5.png') })
+  await page.evaluate((markup) => (document.getElementById('host')!.innerHTML = markup), buildSheetSvg(true))
+  await shot(page, { path: path.join(OUT, 'sheets', 'build-your-own-sklopi-A5-for-cutting.png'), omitBackground: true })
+  console.log('✓ build-your-own sheet')
+
+  // H · passport card, A6 + 3 mm bleed: PNG at 300 dpi and a 2-page vector PDF for the printer.
+  const pass = passportSvgs()
+  for (const [side, markup] of [['front', pass.front], ['back', pass.back]] as const) {
+    const sized = markup.replace('<svg ', `<svg width="1819" height="1311" `)
+    writeFileSync(path.join(OUT, 'sheets', `passport-${side}.svg`), markup)
+    await page.evaluate((m) => (document.getElementById('host')!.innerHTML = m), sized)
+    await shot(page, { path: path.join(OUT, 'sheets', `passport-${side}.png`) })
+  }
+  const pdfPage = await browser.newPage()
+  await pdfPage.setContent(
+    `<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&display=block" rel="stylesheet"><style>@page{size:154mm 111mm;margin:0}html,body{margin:0}svg{display:block;width:154mm;height:111mm;page-break-after:always}</style></head><body>${pass.front}${pass.back}</body></html>`,
+  )
+  await pdfPage.evaluate(async () => {
+    await document.fonts.load("800 100px 'Fira Sans Extra Condensed'", 'ПАСОШ МОИ КУТИИ')
+    await document.fonts.ready
+  })
+  await pdfPage.pdf({ path: path.join(OUT, 'sheets', 'passport-A6-print.pdf'), width: '154mm', height: '111mm', printBackground: true })
+  console.log('✓ passport')
+
   await browser.close()
   console.log(`${stickers.length} stickers`)
 }
