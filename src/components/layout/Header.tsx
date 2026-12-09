@@ -22,14 +22,15 @@ export async function navItems(locale: Locale) {
 
 /**
  * SKLOPI wordmark. Letters follow the text colour (paper on the navy bar, navy on the pill);
- * the robot head tilts on hover.
+ * the robot head tilts on hover. The antenna makes the art taller above the letters than below,
+ * so it is lifted by 13 % of its height to put the letters (not the whole drawing) in the middle.
  */
 export function Logo({ className = '' }: { className?: string }) {
   return (
     <span className={`group/logo flex items-center ${className}`}>
       <SklopiLogo
         idPrefix="hdr"
-        className="h-9 w-auto sm:h-10 [&_[data-robot]]:origin-[793px_510px] [&_[data-robot]]:transition-transform [&_[data-robot]]:duration-300 [&_[data-robot]]:ease-[var(--ease-back)] group-hover/logo:[&_[data-robot]]:-rotate-6 motion-reduce:[&_[data-robot]]:transition-none"
+        className="ml-1.5 h-9 w-auto -translate-y-[13%] sm:h-10 [&_[data-robot]]:origin-[793px_510px] [&_[data-robot]]:transition-transform [&_[data-robot]]:duration-300 [&_[data-robot]]:ease-[var(--ease-back)] group-hover/logo:[&_[data-robot]]:-rotate-6 motion-reduce:[&_[data-robot]]:transition-none"
       />
     </span>
   )
