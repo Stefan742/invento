@@ -1,5 +1,8 @@
 import { ValidationError, type CollectionBeforeChangeHook } from 'payload'
 
+const NEEDS_MK =
+  'Fill in the Macedonian name before publishing: switch the language at the top to Македонски. You can save as a draft meanwhile. / Пред објавување внесете име на македонски (горе сменете на Македонски). Дотогаш зачувајте како нацрт.'
+
 /**
  * A kit can only be PUBLISHED once it has a Macedonian name (the site's main language).
  * Saving in English while the Macedonian name is empty would otherwise publish a kit with a
@@ -29,17 +32,12 @@ export const requireMacedonianName: CollectionBeforeChangeHook = async ({ data, 
     mkTitle = mk.title
   }
   if (!mkTitle?.trim()) {
-    throw new ValidationError({
-      collection: 'kits',
-      errors: [
-        {
-          path: 'title',
-          message:
-            'Fill in the Macedonian name before publishing: switch the language at the top to Македонски. You can save as a draft meanwhile. / Пред објавување внесете име на македонски (горе сменете на Македонски). Дотогаш зачувајте како нацрт.',
-        },
-      ],
-      req,
-    })
+    const error = new ValidationError({ collection: 'kits', errors: [{ path: 'title', message: NEEDS_MK }], req })
+    // The explanation also goes in the message itself: in the production build Payload's error
+    // handler can fail its `instanceof ValidationError` check (duplicated module), and then it
+    // returns only the message, so the owner would just see "field is invalid: title".
+    error.message = NEEDS_MK
+    throw error
   }
   return data
 }
