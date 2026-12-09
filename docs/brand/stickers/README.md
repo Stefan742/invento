@@ -16,7 +16,7 @@ About 70 stickers in 8 groups. The mascot is **Склопи**, the robot head fr
 
 ## Files
 
-- `print/`: transparent PNG, longest side about 2450 px. That is sharp up to about 20 cm wide
+- `print/`: transparent PNG, longest side about 2300 px. That is sharp up to about 19 cm wide
   (300 dpi). The white edge around each sticker is the cut line: sticker printers (e.g. a local
   print shop, Stickerapp, Sticker Mule) make the die-cut contour from it automatically.
 - `digital/`: 512×512 transparent PNG and WebP, with a margin. This is the size WhatsApp sticker
