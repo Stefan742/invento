@@ -225,6 +225,15 @@ Full review in `docs/QA_REPORT.md`.
 - **Migration `20261209_204635_sklopi_brand`:** the Site settings name defaults to SKLOPI, and an existing "INVENTO" value is updated.
 - **Not renamed yet:** the printed kit guides and laser-cut files in `kits/`.
 
+## Test site on Railway (2026-12-09)
+
+- **Owner chose a temporary test site on Railway's free trial**, not Vercel: Vercel's free plan is non-commercial only and its many short-lived copies would reset the in-memory spam limits. Railway is also the recommended host for launch, so the setup carries over. Details: `docs/DEPLOY-RAILWAY.md`.
+- **Settings in the dashboard/API, not `railway.json`:** Railway deprecated config-as-code files (they stop working for older services on 2027-01-01).
+- **Client IP:** Railway's edge sets `X-Real-IP`; `CLIENT_IP_HEADER=x-real-ip`. Checked live: faked `X-Real-IP` and `X-Forwarded-For` headers do not reset the order limit.
+- **Photos on a Railway volume** (`/app/media`) for the test site. R2 stays the plan for launch only if backups or size call for it.
+- **`NOINDEX=true`** keeps the test address out of search engines.
+- **`.railwayignore` entries start with `/`:** a bare `kits/` also dropped `src/components/kits/` and broke the build.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

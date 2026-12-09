@@ -2,6 +2,11 @@
 
 Things only you (the owner) can do or decide. Nothing here blocks development; the site shows "coming soon" or hides the feature until you fill it in.
 
+## Test site (https://sklopi.up.railway.app)
+
+- [ ] Open `/admin` on the test site and **create your admin account** (your own email and a strong password).
+- [ ] The Railway trial is free for **30 days or $5 of usage**, whichever comes first. Before that, decide: upgrade to Hobby ($5/month) or let it stop. See `docs/DEPLOY-RAILWAY.md`.
+
 ## Business details (enter in Admin → Site settings)
 
 - [ ] **Viber number** (international format, e.g. `+38970123456`). Until it is set, all Viber buttons are disabled.

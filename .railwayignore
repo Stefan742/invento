@@ -1,0 +1,9 @@
+# Not needed to build or run the site (`railway up` also skips everything in .gitignore).
+# Leading slash = only the top-level folder (src/components/kits must still be uploaded).
+/kits/
+/docs/
+/tests/
+/test-results/
+/.idea/
+/.vscode/
+/.claude/
