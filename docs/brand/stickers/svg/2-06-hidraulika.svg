@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="-45.0 50.0 1090.0 937.0"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c"><circle cx="518" cy="518" r="380" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="14"/>
+    <circle cx="500" cy="500" r="380" fill="#FFD166" stroke="#0D1B2A" stroke-width="14"/>
+    <circle cx="500" cy="500" r="338" fill="none" stroke="#0D1B2A" stroke-width="7" stroke-dasharray="1 24" stroke-linecap="round"/>
+    <path id="arc4" d="M 262 500 A 238 238 0 0 1 738 500" fill="none"/><text font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="92" fill="#0D1B2A" letter-spacing="7.36"><textPath href="#arc4" startOffset="50%" text-anchor="middle">ХЕРОЈ НА</textPath></text>
+    <g transform="translate(320 300)" stroke="#0D1B2A" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="40" y="300" width="260" height="60" rx="10" fill="#DAB88C" stroke-width="12"/>
+    <rect x="140" y="150" width="56" height="170" rx="12" fill="#E9CEB0" stroke-width="12" transform="rotate(-12 168 300)"/>
+    <rect x="150" y="80" width="200" height="52" rx="12" fill="#E9CEB0" stroke-width="12" transform="rotate(18 160 106)"/>
+    <circle cx="160" cy="112" r="20" fill="#FF7A00" stroke-width="10"/>
+    <path d="M330 150 l36 42 M330 150 l-8 56" fill="none" stroke-width="16"/>
+    <rect x="222" y="190" width="44" height="110" rx="8" fill="#00B4DB" stroke-width="10"/>
+    <path d="M244 190 V150 M226 150 H262" fill="none" stroke-width="10"/>
+  </g>
+    <polygon points="25,767 160,767 160,917 25,917 65,842" fill="#1E3550" stroke="#0D1B2A" stroke-width="12" stroke-linejoin="round"/><polygon points="975,767 840,767 840,917 975,917 935,842" fill="#1E3550" stroke="#0D1B2A" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="120" y="725" width="760" height="150" rx="16" fill="#00B4DB" stroke="#0D1B2A" stroke-width="12"/>
+    <text x="500" y="838.88" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="108" text-anchor="middle" letter-spacing="0" textLength="670" lengthAdjust="spacingAndGlyphs" fill="#0D1B2A">ХИДРАУЛИКАТА</text></g></g></svg>

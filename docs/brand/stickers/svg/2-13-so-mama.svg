@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="-45.0 50.0 1090.0 937.0"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c"><circle cx="518" cy="518" r="380" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="14"/>
+    <circle cx="500" cy="500" r="380" fill="#00B4DB" stroke="#0D1B2A" stroke-width="14"/>
+    <circle cx="500" cy="500" r="338" fill="none" stroke="#0D1B2A" stroke-width="7" stroke-dasharray="1 24" stroke-linecap="round"/>
+    <path id="arc12" d="M 262 500 A 238 238 0 0 1 738 500" fill="none"/><text font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="92" fill="#0D1B2A" letter-spacing="7.36"><textPath href="#arc12" startOffset="50%" text-anchor="middle">СКЛОПЕНО</textPath></text>
+    <g transform="translate(470 525) rotate(-6) scale(1.285140562248996) translate(-793.5 -383)">
+    <defs><clipPath id="head11"><rect x="699" y="332" width="189" height="174" rx="18"/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <line x1="793.5" y1="334" x2="793.5" y2="294" stroke="#0D1B2A" stroke-width="9"/>
+    <circle cx="793.5" cy="276.5" r="20.5" fill="#FF7A00" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="#E9CEB0"/>
+    <g clip-path="url(#head11)"><rect x="690" y="494" width="210" height="20" fill="#D5B68A"/></g>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="none" stroke="#0D1B2A" stroke-width="8"/>
+    <path d="M 744.5 420.3 C 719.8 403.4 728.9 381.3 744.5 395.6 C 760.1 381.3 769.2 403.4 744.5 420.3 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5" stroke-linejoin="round"/><path d="M 842.5 420.3 C 817.8 403.4 826.9 381.3 842.5 395.6 C 858.1 381.3 867.2 403.4 842.5 420.3 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5" stroke-linejoin="round"/><path d="M 766 436 Q 793.5 482 821 436 Z" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="7" stroke-linejoin="round"/><path d="M 781 457 Q 793.5 447 806 457 Q 793.5 468 781 457 Z" fill="#FF7A00"/>
+  </g><path d="M 665 458.6 C 615.6 424.8 633.8 380.6 665 409.2 C 696.2 380.6 714.4 424.8 665 458.6 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="8.32" stroke-linejoin="round"/><path d="M 720 578.7 C 687.7 556.6 699.6 527.7 720 546.4 C 740.4 527.7 752.3 556.6 720 578.7 Z" fill="#F2F2F2" stroke="#0D1B2A" stroke-width="5.44" stroke-linejoin="round"/>
+    <polygon points="25,767 160,767 160,917 25,917 65,842" fill="#1E3550" stroke="#0D1B2A" stroke-width="12" stroke-linejoin="round"/><polygon points="975,767 840,767 840,917 975,917 935,842" fill="#1E3550" stroke="#0D1B2A" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="120" y="725" width="760" height="150" rx="16" fill="#FFD166" stroke="#0D1B2A" stroke-width="12"/>
+    <text x="500" y="838.88" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="108" text-anchor="middle" letter-spacing="0" fill="#0D1B2A">СО МАМА</text></g></g></svg>

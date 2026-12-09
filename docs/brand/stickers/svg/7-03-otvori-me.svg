@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="10.0 230.0 996.0 456.0"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c">
+  <rect x="80" y="300" width="840" height="300" rx="70" fill="#0D1B2A" transform="translate(16 16)"/>
+  <rect x="80" y="300" width="840" height="300" rx="70" fill="#FFD166" stroke="#0D1B2A" stroke-width="14"/>
+  <line x1="120" y1="560" x2="880" y2="560" stroke="#0D1B2A" stroke-width="6" stroke-dasharray="18 16" opacity="0.5"/>
+  <text x="405" y="505" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="150" text-anchor="middle" letter-spacing="0" textLength="560" lengthAdjust="spacingAndGlyphs" fill="#0D1B2A">ОТВОРИ МЕ!</text>
+  <path d="M 745 515 L 845 415 M 845 415 H 775 M 845 415 V 485" fill="none" stroke="#0D1B2A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>

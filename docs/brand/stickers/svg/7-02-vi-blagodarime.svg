@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="20.0 40.7 976.0 805.3"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c">
+  <path d="M 250 263 C 193 224 214 173 250 206 C 286 173 307 224 250 263 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="9.6" stroke-linejoin="round"/><path d="M 760 224.2 C 718.2 195.6 733.6 158.2 760 182.4 C 786.4 158.2 801.8 195.6 760 224.2 Z" fill="#FFD166" stroke="#0D1B2A" stroke-width="7.04" stroke-linejoin="round"/><path d="M 800 376.5 C 771.5 357 782 331.5 800 348 C 818 331.5 828.5 357 800 376.5 Z" fill="#00B4DB" stroke="#0D1B2A" stroke-width="4.8" stroke-linejoin="round"/>
+  <g transform="translate(500 330) rotate(0) scale(1.7269076305220883) translate(-793.5 -383)">
+    <defs><clipPath id="head18"><rect x="699" y="332" width="189" height="174" rx="18"/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <line x1="793.5" y1="334" x2="793.5" y2="294" stroke="#0D1B2A" stroke-width="9"/>
+    <circle cx="793.5" cy="276.5" r="20.5" fill="#FF7A00" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="#E9CEB0"/>
+    <g clip-path="url(#head18)"><rect x="690" y="494" width="210" height="20" fill="#D5B68A"/></g>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="none" stroke="#0D1B2A" stroke-width="8"/>
+    <path d="M 744.5 420.3 C 719.8 403.4 728.9 381.3 744.5 395.6 C 760.1 381.3 769.2 403.4 744.5 420.3 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5" stroke-linejoin="round"/><path d="M 842.5 420.3 C 817.8 403.4 826.9 381.3 842.5 395.6 C 858.1 381.3 867.2 403.4 842.5 420.3 Z" fill="#FF7A00" stroke="#0D1B2A" stroke-width="5" stroke-linejoin="round"/><path d="M 766 436 Q 793.5 482 821 436 Z" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="7" stroke-linejoin="round"/><path d="M 781 457 Q 793.5 447 806 457 Q 793.5 468 781 457 Z" fill="#FF7A00"/>
+  </g>
+  <rect x="90" y="560" width="820" height="200" rx="100" fill="#FF7A00" transform="translate(16 16)"/>
+  <rect x="90" y="560" width="820" height="200" rx="100" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="14"/>
+  <text x="500" y="705" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="130" text-anchor="middle" letter-spacing="0" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#F2F2F2">ВИ БЛАГОДАРИМЕ!</text></g></g></svg>

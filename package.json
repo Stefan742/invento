@@ -24,6 +24,7 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "export:brand": "tsx scripts/export-brand.ts",
+    "stickers": "tsx scripts/stickers.tsx",
     "kit:catapult": "node kits/catapult/src/build.mjs",
     "kit:car": "node kits/car/src/build.mjs"
   },

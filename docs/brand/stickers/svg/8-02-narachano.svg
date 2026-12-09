@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="-8.1 50.0 1060.1 870.0"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c">
+    <path d="M 460 120 H 900 a 70 70 0 0 1 70 70 V 330 a 70 70 0 0 1 -70 70 H 600 L 470 470 L 500 400 H 460 a 70 70 0 0 1 -70 -70 V 190 a 70 70 0 0 1 70 -70 Z" fill="#0D1B2A" transform="translate(12 12)"/>
+    <path d="M 460 120 H 900 a 70 70 0 0 1 70 70 V 330 a 70 70 0 0 1 -70 70 H 600 L 470 470 L 500 400 H 460 a 70 70 0 0 1 -70 -70 V 190 a 70 70 0 0 1 70 -70 Z" fill="#F2F2F2" stroke="#0D1B2A" stroke-width="14" stroke-linejoin="round"/>
+    <text x="680" y="303.2" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="120" text-anchor="middle" letter-spacing="0" textLength="500" lengthAdjust="spacingAndGlyphs" fill="#0D1B2A">НАРАЧАНО!</text>
+    <g transform="translate(290 600) rotate(-4) scale(1.7670682730923695) translate(-793.5 -383)">
+    <defs><clipPath id="head21"><rect x="699" y="332" width="189" height="174" rx="18"/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <line x1="793.5" y1="334" x2="793.5" y2="294" stroke="#0D1B2A" stroke-width="9"/>
+    <circle cx="793.5" cy="276.5" r="20.5" fill="#FF7A00" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="#E9CEB0"/>
+    <g clip-path="url(#head21)"><rect x="690" y="494" width="210" height="20" fill="#D5B68A"/></g>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="none" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="733" y="383" width="23" height="50" rx="11.5" fill="#0D1B2A"/><rect x="831" y="383" width="23" height="50" rx="11.5" fill="#0D1B2A"/><path d="M 766 436 Q 793.5 482 821 436 Z" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="7" stroke-linejoin="round"/><path d="M 781 457 Q 793.5 447 806 457 Q 793.5 468 781 457 Z" fill="#FF7A00"/>
+  </g>
+    <circle cx="560" cy="760" r="90" fill="#00B4DB" stroke="#0D1B2A" stroke-width="12.600000000000001"/><path d="M 519.5 761.8 L 551 792.4 L 605 729.4" fill="none" stroke="#0D1B2A" stroke-width="19.8" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>

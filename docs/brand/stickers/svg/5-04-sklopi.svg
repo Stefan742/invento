@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="s" viewBox="-698.7 -378.0 1259.2 574.7"><defs><filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18.2" result="d"/>
+  <feGaussianBlur in="d" stdDeviation="9.1" result="b"/>
+  <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="12" intercept="-1.5"/></feComponentTransfer>
+  <feFlood flood-color="#FFFFFF"/><feComposite in2="m" operator="in" result="w"/>
+  <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs><g filter="url(#cut)"><g id="c"><g transform="rotate(-3)"><text x="-143.08244680851064" y="0" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="300" text-anchor="end" letter-spacing="0" transform="translate(15 15)" fill="#FF7A00">СКЛ</text><text x="-143.08244680851064" y="0" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="300" text-anchor="end" letter-spacing="0" fill="#0D1B2A">СКЛ</text><g transform="translate(0 -143.13829787234042) rotate(0) scale(1.101063829787234) translate(-793.5 -383)">
+    <defs><clipPath id="head15"><rect x="699" y="332" width="189" height="174" rx="18"/></clipPath></defs>
+    <rect x="673" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="870" y="386" width="44" height="66" rx="8" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+    <line x1="793.5" y1="334" x2="793.5" y2="294" stroke="#0D1B2A" stroke-width="9"/>
+    <circle cx="793.5" cy="276.5" r="20.5" fill="#FF7A00" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="#E9CEB0"/>
+    <g clip-path="url(#head15)"><rect x="690" y="494" width="210" height="20" fill="#D5B68A"/></g>
+    <rect x="699" y="332" width="189" height="174" rx="18" fill="none" stroke="#0D1B2A" stroke-width="8"/>
+    <rect x="733" y="383" width="23" height="50" rx="11.5" fill="#0D1B2A"/><rect x="831" y="383" width="23" height="50" rx="11.5" fill="#0D1B2A"/><circle cx="793.5" cy="445.5" r="21.5" fill="#DAB88C" stroke="#0D1B2A" stroke-width="8"/>
+  </g><text x="143.08244680851064" y="0" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="300" text-anchor="start" letter-spacing="0" transform="translate(15 15)" fill="#FF7A00">ПИ</text><text x="143.08244680851064" y="0" font-family="'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="300" text-anchor="start" letter-spacing="0" fill="#0D1B2A">ПИ</text></g></g></g></svg>
