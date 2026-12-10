@@ -243,7 +243,7 @@
     "ref": "Order number",
     "items": "What you ordered",
     "next": "What happens next",
-    "defaultNext": "We'll message you on Viber to confirm the order and delivery. You pay on delivery.",
+    "defaultNext": "Your order is in. We'll message you on Viber when it's ready and on its way. You pay on delivery.",
     "viber": "Send the order on Viber",
     "copy": "Copy order summary",
     "copied": "Copied! Paste it into Viber.",

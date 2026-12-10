@@ -1058,6 +1058,15 @@ export interface SiteSetting {
    */
   orderSuccessNote?: string | null;
   /**
+   * What "Send on Viber" in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: {name} {ref} {items} {total} {address}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: {name} {ref} {items} {total} {address}.
+   */
+  orderMessages?: {
+    confirmed?: string | null;
+    in_production?: string | null;
+    shipped?: string | null;
+    delivered?: string | null;
+  };
+  /**
    * International format, e.g. +38970123456.
    */
   viberNumber?: string | null;
@@ -1143,6 +1152,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   shippingFlatFee?: T;
   shippingNote?: T;
   orderSuccessNote?: T;
+  orderMessages?:
+    | T
+    | {
+        confirmed?: T;
+        in_production?: T;
+        shipped?: T;
+        delivered?: T;
+      };
   viberNumber?: T;
   phoneDisplay?: T;
   email?: T;

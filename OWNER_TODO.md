@@ -10,7 +10,7 @@ Things only you (the owner) can do or decide. Nothing here blocks development; t
 ## Business details (enter in Admin → Site settings)
 
 - [ ] **Viber number** (international format, e.g. `+38970123456`). Until it is set, all Viber buttons are disabled, including "Send the order on Viber" on the thank-you page.
-- [ ] To confirm an order: open it in **Admin → Shop → Orders** and press **"Confirm on Viber"**. Viber opens with the customer; paste (long-press → Paste) and send.
+- [ ] Orders: open one in **Admin → Shop → Orders**, set the status, save, then press **"Send on Viber"**: Viber opens with the customer; paste (long-press → Paste) and send. Change the wording in **Site settings → Orders → Order messages**.
 - [ ] **Phone display** text (e.g. `070 123 456`).
 - [ ] **Instagram handle** and URL. The home gallery's giant `@handle` and the Instagram buttons appear once set.
 - [ ] **Email** for customers. Also choose the email that receives order notifications (`ORDER_NOTIFY_EMAIL`, M3).

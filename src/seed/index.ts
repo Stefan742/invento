@@ -10,6 +10,7 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 
 import type { IllustrationName } from '../components/illustrations/Illustration'
+import { DEFAULT_ORDER_MESSAGES } from '../lib/confirm'
 import { placeholderPhoto } from './images'
 import { richText } from './lexical'
 
@@ -476,7 +477,8 @@ async function seedGlobals(payload: Payload) {
         maxQuantityPerLine: 5,
         shippingFlatFee: null,
         shippingNote: 'Цената на доставата ја потврдуваме на Viber.',
-        orderSuccessNote: 'Ви благодариме! Ќе ви пишеме на Viber за да ја потврдиме нарачката и доставата. [Сопственикот: прилагодете го текстот.]',
+        orderSuccessNote: 'Нарачката е примена. Ќе ви пишеме на Viber кога ќе ја подготвиме и кога ќе тргне. Плаќате при достава.',
+        orderMessages: DEFAULT_ORDER_MESSAGES.mk,
         siteName: 'SKLOPI',
         siteDescription: 'Дрвени комплети за градење за љубопитни умови од 6 до 12 години.',
       },
@@ -488,7 +490,8 @@ async function seedGlobals(payload: Payload) {
       data: {
         ordersClosedMessage: "We're not taking orders right now. Please check back soon.",
         shippingNote: 'We confirm the delivery cost on Viber.',
-        orderSuccessNote: "Thank you! We'll message you on Viber to confirm your order and delivery. [Owner: adjust this text.]",
+        orderSuccessNote: "Your order is in. We'll message you on Viber when it's ready and on its way. You pay on delivery.",
+        orderMessages: DEFAULT_ORDER_MESSAGES.en,
         siteDescription: 'Wooden build-it-yourself kits for curious minds aged 6 to 12.',
       },
     })

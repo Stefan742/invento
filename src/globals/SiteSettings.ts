@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin, isAdminField } from '../access'
 import { revalidateGlobal } from '../hooks/revalidate'
+import { MESSAGE_STAGES, PLACEHOLDERS, STAGE_LABELS } from '../lib/confirm'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -74,6 +75,21 @@ export const SiteSettings: GlobalConfig = {
                 description:
                   'What happens next, shown after an order is sent. Your words. / Што следува после нарачката.',
               },
+            },
+            {
+              name: 'orderMessages',
+              type: 'group',
+              label: 'Order messages / Пораки за нарачката',
+              admin: {
+                description: `What "Send on Viber" in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: ${PLACEHOLDERS}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: ${PLACEHOLDERS}.`,
+              },
+              fields: MESSAGE_STAGES.map((stage) => ({
+                name: stage,
+                type: 'textarea' as const,
+                localized: true,
+                label: STAGE_LABELS[stage],
+                admin: { rows: 4 },
+              })),
             },
           ],
         },

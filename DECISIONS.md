@@ -234,12 +234,14 @@ Full review in `docs/QA_REPORT.md`.
 - **`NOINDEX=true`** keeps the test address out of search engines.
 - **`.railwayignore` entries start with `/`:** a bare `kits/` also dropped `src/components/kits/` and broke the build.
 
-## Confirming orders on Viber without typing numbers (2026-12-10)
+## Order messages on Viber (2026-12-10, revised 2026-12-11)
 
-- **Admin:** every order has "Confirm on Viber" (copies a ready confirmation message in the customer's language, then opens a Viber chat with the customer's number), "Copy message" and "Call". A `ui` field, so no database change.
-- **Thank-you page:** "Send the order on Viber" copies the order summary and opens a chat with the shop's Viber number, so the owner usually gets the order in a chat that already exists.
-- **Why copy + paste:** Viber's official deep links cannot pre-fill text in a chat with a phone number (only bot links and `viber://forward` can). Fully automatic Viber messages need paid Viber Business Messages; not now.
-- The message states only what the order holds (items, total or "price confirmed here", delivery address, cash on delivery). No delivery times are promised.
+- **The order is final once placed.** The thank-you page says so ("Your order is in… you pay on delivery"); the owner does not ask the customer to confirm. Messages inform, they never ask.
+- **One message per stage** (confirmed, in production, shipped, delivered), editable by the owner in **Site settings → Orders → Order messages**, per language, with placeholders `{name} {ref} {items} {total} {address}`. Empty = no message for that stage. The starting texts promise nothing that is not in the order (no delivery times); an unknown total reads "the agreed amount".
+- **Admin order:** the message matching the status (a new order gets "confirmed") is shown in the customer's language; "Send on Viber" copies it and opens a Viber chat with the customer. A `ui` field, no data stored.
+- **Thank-you page:** "Send the order on Viber" copies the order summary and opens a chat with the shop.
+- **Why copy + paste:** Viber's official deep links cannot pre-fill a chat with a phone number (only bot links and `viber://forward`). Automatic Viber messages need paid Viber Business Messages; not now.
+- **Migration `20261210_232822_order_messages`** adds the columns and fills the starting texts where empty; it replaces the old seeded thank-you note only if the owner never changed it.
 
 ## Box 01: mini catapult (product files, 2026-11-26)
 
