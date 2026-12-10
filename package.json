@@ -43,6 +43,7 @@
     "lenis": "1.3.28",
     "libphonenumber-js": "^1.13.17",
     "matter-js": "0.20.0",
+    "mediabunny": "1.66.5",
     "next": "16.4.6",
     "next-intl": "^4.16.2",
     "payload": "3.94.2",

@@ -243,6 +243,15 @@ Full review in `docs/QA_REPORT.md`.
 - **Why copy + paste:** Viber's official deep links cannot pre-fill a chat with a phone number (only bot links and `viber://forward`). Automatic Viber messages need paid Viber Business Messages; not now.
 - **Migration `20261210_232822_order_messages`** adds the columns and fills the starting texts where empty; it replaces the old seeded thank-you note only if the owner never changed it.
 
+## Instagram studio in the admin (2026-12-11)
+
+- **Where:** a custom admin view at `/admin/studio` (link "Instagram studio" in the sidebar), admins only. It reads the real kits (name, price, stock, ages, build time, photo) and the Instagram handle from Site settings, so posts follow the shop's data.
+- **What:** 9 posts, 2 carousels (how it works, FAQ), 8 stories, 5 reels (4 animated + a transparent title overlay for the owner's own video), 6 highlight covers, a bio and hashtags. Every text and caption is editable and saved in the hidden `instagram-studio` global (JSON), migration `instagram_studio`.
+- **How it renders:** each template draws SVG (logo art, Склопи, the site's illustrations, the brand fonts). PNG: SVG drawn onto a canvas. MP4: every frame drawn the same way and encoded to H.264 with WebCodecs via **Mediabunny 1.66.5** (pinned; frame-accurate, not a screen recording). Checked: a 6 s reel exports in about 5 s as a valid 1080×1920 avc1 MP4.
+- **Fonts:** Fira Sans Extra Condensed 800 and Onest are self-hosted in `public/studio/fonts` (OFL) and embedded into every exported SVG, because an SVG drawn as an image cannot load web fonts.
+- **Browsers:** PNG works everywhere; MP4 needs WebCodecs H.264 (Chrome or Edge on a computer). The studio checks first and says so otherwise.
+- **No invented content:** default texts are generic; the review template says to use real words only; the giveaway caption leaves the prize and date for the owner.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

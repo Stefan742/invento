@@ -17,6 +17,7 @@ import { Pages } from './collections/Pages'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { HomePage } from './globals/HomePage'
+import { InstagramStudio } from './globals/InstagramStudio'
 import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -44,11 +45,17 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' · SKLOPI admin' },
+    components: {
+      afterNavLinks: ['/components/admin/studio/StudioNavLink#StudioNavLink'],
+      views: {
+        studio: { Component: '/components/admin/studio/StudioView#StudioView', path: '/studio' },
+      },
+    },
     importMap: { baseDir: path.resolve(dirname) },
   },
   // Collection order defines the order inside each admin nav group.
   collections: [Kits, Orders, ContactMessages, Pages, FAQs, Testimonials, Builds, Media, Users],
-  globals: [HomePage, SiteSettings],
+  globals: [HomePage, SiteSettings, InstagramStudio],
   localization: {
     locales: [
       { code: 'mk', label: 'Македонски' },
