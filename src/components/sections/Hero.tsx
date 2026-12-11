@@ -39,7 +39,7 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
         className="bg-orange pointer-events-none absolute inset-0 z-[1]"
         style={{ clipPath: 'circle(0% at 50% 50%)' }}
       />
-      {/* Below xl everything stacks: word / box + word / word, then subline, tags and buttons.
+      {/* Below xl everything stacks in one calm column: box, the three words, subline, one line of facts, one button.
           xl and up (3 columns, the middle one is the box):
             word 1 | box | word 2
             subline | box | tags
@@ -51,7 +51,7 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
         <div className="relative flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_var(--hero-box)_minmax(0,1fr)] xl:grid-rows-[auto_auto_auto_auto] xl:gap-x-8 xl:[--hero-box:min(24rem,40svh,24vw)]">
           <h1
             id="hero-title"
-            className="display grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 text-[clamp(3.4rem,min(13.5vw,15svh),12rem)] [grid-template-areas:'w1_w1'_'box_w2'_'w3_w3'] xl:col-[1/4] xl:row-[1/4] xl:grid-cols-subgrid xl:grid-rows-subgrid xl:text-[clamp(3.4rem,min(18svh,calc((100vw-var(--hero-box)-10rem)/8.4)),13rem)]"
+            className="display grid grid-cols-1 items-center gap-x-4 text-[clamp(3rem,min(15vw,10svh),7rem)] leading-[0.95] [grid-template-areas:'box'_'w1'_'w2'_'w3'] xl:col-[1/4] xl:leading-none xl:row-[1/4] xl:grid-cols-subgrid xl:grid-rows-subgrid xl:text-[clamp(3.4rem,min(18svh,calc((100vw-var(--hero-box)-10rem)/8.4)),13rem)]"
           >
             {/* Letters are split on the server (aria-hidden) with a screen-reader copy of the word,
               so the heading reads normally and works with or without JavaScript. */}
@@ -72,7 +72,7 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
                 (the box is pushed down so they have room and never sit on the first word). */}
             <span
               aria-hidden="true"
-              className="relative mt-[calc(min(30vw,17rem,28svh)*0.24)] block w-[min(30vw,17rem,28svh)] justify-self-center [grid-area:box] [--ink:var(--color-paper)] xl:mt-[calc(var(--hero-box)*0.22)] xl:w-full xl:self-end xl:[grid-area:1/2/3/3]"
+              className="relative mt-[calc(min(52vw,15rem,26svh)*0.3)] mb-[clamp(1rem,3svh,2rem)] block w-[min(52vw,15rem,26svh)] justify-self-center [grid-area:box] [--ink:var(--color-paper)] xl:mb-0 xl:mt-[calc(var(--hero-box)*0.22)] xl:w-full xl:self-end xl:[grid-area:1/2/3/3]"
               data-hero-box
             >
               <span
@@ -90,18 +90,18 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
               <span data-hero-part className="absolute -top-[18%] right-[0%] block w-[26%]">
                 <Illustration name="rocket" className="w-full" />
               </span>
-              <span data-hero-boxart className="block">
+              <span data-hero-boxart className="block [--ink:var(--color-navy)]">
                 <Illustration name="box" className="w-full" />
               </span>
             </span>
             <span
-              className="relative justify-self-end [grid-area:w2] xl:[grid-area:1/3/2/4] xl:self-start"
+              className="relative justify-self-start [grid-area:w2] xl:justify-self-end xl:[grid-area:1/3/2/4] xl:self-start"
               data-hero-word="2"
             >
               <span
                 aria-hidden="true"
                 data-hero-bulb
-                className="absolute -top-[0.32em] -left-[0.2em] block w-[0.42em] rotate-[-14deg]"
+                className="absolute -top-[0.32em] -left-[0.2em] hidden w-[0.42em] rotate-[-14deg] xl:block"
               >
                 <Illustration name="bulb" className="w-full" />
               </span>
@@ -110,19 +110,19 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
               </span>
             </span>
             <span
-              className="text-yellow relative inline-block justify-self-start [grid-area:w3] xl:mt-[clamp(0.5rem,2svh,1.5rem)] xl:justify-self-center xl:[grid-area:3/1/4/4]"
+              className="text-paper xl:text-yellow relative inline-block justify-self-start [grid-area:w3] xl:mt-[clamp(0.5rem,2svh,1.5rem)] xl:justify-self-center xl:[grid-area:3/1/4/4]"
               data-hero-word="3"
             >
               {words[2]}
               <span
                 aria-hidden="true"
                 data-hero-underline
-                className="absolute -bottom-[0.03em] left-0 block h-[0.06em] w-[92%] origin-left rounded-full bg-current"
+                className="absolute -bottom-[0.03em] left-0 hidden h-[0.06em] w-[92%] origin-left rounded-full bg-current xl:block"
               />
               <span
                 aria-hidden="true"
                 data-hero-rocket
-                className="absolute -bottom-[0.25em] left-0 block w-[0.45em] opacity-0"
+                className="absolute -bottom-[0.25em] left-0 hidden w-[0.45em] opacity-0 xl:block"
               >
                 <Illustration name="rocket" className="w-full rotate-[55deg]" />
               </span>
@@ -132,21 +132,25 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
           {/* Subline: under the slogan, or left of the box on xl. */}
           <div
             data-hero-sub
-            className="relative z-10 mt-8 flex flex-col gap-[clamp(0.5rem,1.6svh,1rem)] sm:mt-[clamp(1.5rem,4svh,3rem)] sm:max-w-xl xl:mt-0 xl:max-w-[30rem] xl:self-center xl:[grid-area:2/1/3/2]"
+            className="relative z-10 mt-[clamp(1rem,3svh,2rem)] flex flex-col gap-[clamp(0.5rem,1.6svh,1rem)] sm:mt-[clamp(1.5rem,4svh,3rem)] sm:max-w-xl xl:mt-0 xl:max-w-[30rem] xl:self-center xl:[grid-area:2/1/3/2]"
           >
-            <p className="text-xl font-semibold sm:text-2xl xl:text-[clamp(1.25rem,1.6vw,1.75rem)] xl:leading-snug">
+            <p className="text-lg font-medium sm:text-2xl sm:font-semibold xl:text-[clamp(1.25rem,1.6vw,1.75rem)] xl:leading-snug">
               {home.heroSubline || th('heroSubline')}
             </p>
-            <p className="text-yellow text-sm font-bold tracking-[0.2em]" lang={other}>
+            <p className="text-yellow hidden text-sm font-bold tracking-[0.2em] xl:block" lang={other}>
               {tOther('slogan')}
             </p>
           </div>
 
-          {/* Fact stickers: a row under the subline, or a stack right of the box on xl. */}
+          {/* Facts: one quiet line on phones and tablets … */}
+          <p data-hero-sub className="text-paper/70 relative z-10 mt-3 text-sm xl:hidden">
+            {tags.join(' · ')}
+          </p>
+          {/* … stickers stacked right of the box on xl. */}
           <ul
             data-hero-sub
             data-sticker-avoid
-            className="display relative z-10 mt-6 flex flex-wrap items-center gap-3 text-lg xl:mt-[clamp(1rem,3.5svh,2.5rem)] xl:flex-col xl:items-end xl:gap-[clamp(0.75rem,2.4svh,1.5rem)] xl:self-center xl:text-[clamp(1.25rem,1.7vw,1.9rem)] xl:[grid-area:2/3/3/4]"
+            className="display relative z-10 mt-6 hidden flex-wrap items-center gap-3 text-lg xl:mt-[clamp(1rem,3.5svh,2.5rem)] xl:flex xl:flex-col xl:items-end xl:gap-[clamp(0.75rem,2.4svh,1.5rem)] xl:self-center xl:text-[clamp(1.25rem,1.7vw,1.9rem)] xl:[grid-area:2/3/3/4]"
           >
             {tags.map((tag, i) => (
               <li
@@ -162,14 +166,14 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
           <div
             data-hero-sub
             data-sticker-avoid
-            className="relative z-10 mt-6 flex flex-wrap items-center gap-4 xl:mt-[clamp(1rem,3svh,2rem)] xl:justify-center xl:[grid-area:4/1/5/4]"
+            className="relative z-10 mt-[clamp(1.25rem,3.5svh,2rem)] flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 xl:mt-[clamp(1rem,3svh,2rem)] xl:justify-center xl:[grid-area:4/1/5/4]"
           >
-            <ButtonLink href="/kits" variant="orange" className="text-lg">
+            <ButtonLink href="/kits" variant="orange" className="w-full text-lg sm:w-auto">
               {t('seeTheBoxes')}
             </ButtonLink>
             <a
               href="#how-it-works"
-              className="inline-flex min-h-12 items-center gap-2 font-semibold underline underline-offset-4"
+              className="inline-flex min-h-12 items-center gap-2 self-center font-semibold underline underline-offset-4 sm:self-auto"
             >
               {tn('howItWorks')} <span aria-hidden="true">↓</span>
             </a>

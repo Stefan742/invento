@@ -252,6 +252,13 @@ Full review in `docs/QA_REPORT.md`.
 - **Browsers:** PNG works everywhere; MP4 needs WebCodecs H.264 (Chrome or Edge on a computer). The studio checks first and says so otherwise.
 - **No invented content:** default texts are generic; the review template says to use real words only; the giveaway caption leaves the prize and date for the owner.
 
+## Kraft box and a calmer phone hero (2026-12-11)
+
+- **Box redrawn from the owner's design:** kraft cardboard walls and flaps, orange tape, Склопи printed subtly on the side (darker kraft outline, like a stamp) instead of the gear. Only colours and the side print changed: `BOX` geometry, `flapShapes` and every animation are untouched (checked frame by frame: preloader, hand-off, scroll open, dive).
+- **Orange lining, not the teal of the mockup:** the scroll "dive" grows from the box opening into the orange section below, so an orange inside keeps that move seamless. Teal is one line to change back (`LINING` in `box-flaps.ts`).
+- **Navy outline on the box everywhere** (hero, preloader, "pick your box"): the kraft box reads on navy without the white outline, as in the mockup. The floating parts keep their paper outline.
+- **Phone and tablet hero (below xl) follows the mockup:** box on top, the three words stacked left with only the middle one orange, the subline, one quiet line of facts (instead of three stickers), one full-width button and the "How it works" link under it. The second-language slogan, the bulb by word 2 and the underline/rocket of word 3 show only on xl. Desktop (xl) is unchanged apart from the box.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.
