@@ -202,7 +202,7 @@ export function Preloader({ line, skipLabel }: { line: string; skipLabel: string
           ))}
         </div>
         <div ref={boxRef} aria-hidden="true" className="relative w-full">
-          <Illustration name="box" className="w-full" />
+          <Illustration name="box" className="w-full [--ink:var(--color-navy)]" />
         </div>
       </div>
       <span

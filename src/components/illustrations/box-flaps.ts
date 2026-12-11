@@ -6,7 +6,7 @@
  * the tape; two INNER flaps (back-left, front-right) lie underneath them. Opening = the outer
  * flaps swing out, then the inner ones. Each flap turns on its hinge edge: its free edge is
  *   hinge + cos(angle) * inward + sin(angle) * up
- * and the side facing the viewer (navy outside / orange inside) follows from the winding.
+ * and the side facing the viewer (outside / inside cardboard) follows from the winding.
  */
 export type Pt = readonly [number, number]
 
@@ -20,9 +20,17 @@ export const BOX = { L: [52, 150] as Pt, F: [200, 218] as Pt, R: [348, 150] as P
 /** How tall a flap standing straight up looks on screen. */
 const UP: Pt = [0, -50]
 
-const NAVY_OUT = '#2E5079'
-const ORANGE = '#FF7A00'
-const ORANGE_DEEP = '#E06400'
+/** Kraft cardboard (2026-12-11 redesign): light outside, darker inside. Shape and motion unchanged. */
+export const KRAFT = {
+  top: '#E8CBA4', // flaps, outside
+  left: '#DDBD92', // left wall
+  right: '#CDA97D', // right wall (in shade)
+  innerLight: '#CBA376', // flaps, inside
+  innerDark: '#B78F5F', // inner wall in shade
+  stamp: '#A97F50', // the printed Склопи on the side
+}
+// Orange paper lining: the scroll "dive" into the box reveals the orange section below, so it starts from the same colour.
+export const LINING = { light: '#FF7A00', dark: '#E06400' }
 
 type FlapId = 'bl' | 'fr' | 'br' | 'fl'
 type Flap = { id: FlapId; a: Pt; b: Pt; inward: Pt; openDeg: number; outer: boolean; inside: string }
@@ -31,10 +39,10 @@ const { L, F, R, B } = BOX
 const half = (from: Pt, to: Pt): Pt => scale([to[0] - from[0], to[1] - from[1]], 0.5)
 
 export const FLAPS: Flap[] = [
-  { id: 'bl', a: L, b: B, inward: half(L, F), openDeg: 114, outer: false, inside: ORANGE },
-  { id: 'fr', a: F, b: R, inward: half(F, L), openDeg: 240, outer: false, inside: ORANGE_DEEP },
-  { id: 'br', a: B, b: R, inward: half(B, L), openDeg: 114, outer: true, inside: ORANGE_DEEP },
-  { id: 'fl', a: L, b: F, inward: half(L, B), openDeg: 240, outer: true, inside: ORANGE },
+  { id: 'bl', a: L, b: B, inward: half(L, F), openDeg: 114, outer: false, inside: KRAFT.innerLight },
+  { id: 'fr', a: F, b: R, inward: half(F, L), openDeg: 240, outer: false, inside: KRAFT.innerDark },
+  { id: 'br', a: B, b: R, inward: half(B, L), openDeg: 114, outer: true, inside: KRAFT.innerDark },
+  { id: 'fl', a: L, b: F, inward: half(L, B), openDeg: 240, outer: true, inside: KRAFT.innerLight },
 ]
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
@@ -57,7 +65,7 @@ export function flapShapes(progress: number): FlapShape[] {
     // The tape runs along the outer flaps' free edges (where they meet when closed).
     const tape =
       f.outer && outsideShowing ? poly(add(f.a, scale(o, 0.84)), add(f.b, scale(o, 0.84)), add(f.b, o), add(f.a, o)) : null
-    return { id: f.id, d: poly(f.a, f.b, add(f.b, o), add(f.a, o)), fill: outsideShowing ? NAVY_OUT : f.inside, tape }
+    return { id: f.id, d: poly(f.a, f.b, add(f.b, o), add(f.a, o)), fill: outsideShowing ? KRAFT.top : f.inside, tape }
   })
   // While the outer flaps move, the back-right one lies over the inner flaps; once it has
   // swung behind the box, the inner front-right flap comes in front of it.

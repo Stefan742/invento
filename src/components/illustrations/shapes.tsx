@@ -3,7 +3,7 @@
  * Replace with real art by dropping files into /public/art (see ASSETS_NEEDED.md). */
 import type { SVGProps } from 'react'
 
-import { add, BOX, flapShapes, lerp, poly, type Pt } from './box-flaps'
+import { add, BOX, flapShapes, KRAFT, lerp, LINING, poly, type Pt } from './box-flaps'
 
 export const INK = 'var(--ink, #0D1B2A)'
 const C = {
@@ -200,8 +200,25 @@ function isoBox(L: Pt, F: Pt, R: Pt, B: Pt, h: number) {
 const bx = isoBox(BOX.L, BOX.F, BOX.R, BOX.B, BOX.h)
 const DEEP_SHADE = '#B84A00'
 
+/** Склопи's face printed on the box side, in a darker kraft tone (subtle, like a stamp). */
+function boxStamp() {
+  const st = { stroke: KRAFT.stamp, strokeWidth: 4, fill: 'none', strokeLinejoin: 'round' as const }
+  return (
+    <g>
+      <rect x="-30" y="-16" width="8" height="20" rx="2.5" {...st} />
+      <rect x="22" y="-16" width="8" height="20" rx="2.5" {...st} />
+      <line x1="0" y1="-24" x2="0" y2="-34" {...st} />
+      <circle cx="0" cy="-38" r="5" {...st} />
+      <rect x="-24" y="-24" width="48" height="44" rx="7" {...st} />
+      <rect x="-12" y="-13" width="6" height="13" rx="3" fill={KRAFT.stamp} />
+      <rect x="6" y="-13" width="6" height="13" rx="3" fill={KRAFT.stamp} />
+      <circle cx="0" cy="9" r="5" {...st} strokeWidth={3.5} />
+    </g>
+  )
+}
+
 /**
- * The INVENTO box: navy outside, orange inside. Closed, its two outer flaps meet under the tape;
+ * The SKLOPI box: kraft cardboard, orange lining, orange tape, Склопи printed on the side. Closed, its two outer flaps meet under the tape;
  * open, all four flaps are swung out (see box-flaps.ts). The flaps live in `data-flaps`, so the
  * hero and preloader can open / close it with `renderFlaps()`.
  */
@@ -214,21 +231,20 @@ export function Box({ open = true, progress, ...props }: P & { open?: boolean; /
   const wallTapeB = lerp(F, R, 0.58)
   return (
     <svg {...base('0 0 400 380', props)}>
-      {/* inside: orange, with shade on the back-left wall and near the front walls so it reads hollow */}
+      {/* inside: orange lining, with shade on the back-left wall and near the front walls so it reads hollow */}
       <g data-part="inside">
-        <path d={bx.opening} fill={C.orange} />
-        <path d={bx.wallShade} fill={C.orangeDeep} />
-        <path d={bx.floorShade} fill={DEEP_SHADE} />
+        <path d={bx.opening} fill={LINING.light} />
+        <path d={bx.wallShade} fill={KRAFT.innerDark} />
+        <path d={bx.floorShade} fill={LINING.dark} />
         <path d={bx.opening} stroke={INK} strokeWidth={sw} />
       </g>
-      {/* walls, with a gear stamped on the right one */}
+      {/* kraft walls, with Склопи printed on the right one */}
       <g data-part="base">
-        <path d={bx.left} fill={C.navy2} stroke={INK} strokeWidth={sw} />
-        <path d={bx.right} fill={C.navy} stroke={INK} strokeWidth={sw} />
+        <path d={bx.left} fill={KRAFT.left} stroke={INK} strokeWidth={sw} />
+        <path d={bx.right} fill={KRAFT.right} stroke={INK} strokeWidth={sw} />
         <path d={poly(wallTapeA, wallTapeB, add(wallTapeB, [0, h * 0.22]), add(wallTapeA, [0, h * 0.22]))} fill={C.orange} />
         <g transform={`matrix(1 ${k.toFixed(3)} 0 1 ${emblem[0]} ${emblem[1].toFixed(1)})`}>
-          <path d={gearPath(0, 0, 30, 23, 9)} stroke={C.orange} strokeWidth="5" />
-          <circle r="9" stroke={C.orange} strokeWidth="5" />
+          {boxStamp()}
         </g>
       </g>
       {/* the four top flaps, each turning on its hinge edge */}

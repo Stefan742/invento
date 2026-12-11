@@ -21,7 +21,7 @@ export async function NextDropBlock({ locale, kits }: { locale: Locale; kits: Ki
   const drop = nextDrop(kits)
   return (
     <div className="bg-navy text-paper border-navy flex flex-col items-start gap-4 rounded-3xl border-[3px] p-8 sm:flex-row sm:items-center">
-      <Illustration name="box-closed" className="w-28 shrink-0 [--ink:var(--color-paper)]" />
+      <Illustration name="box-closed" className="w-28 shrink-0 [--ink:var(--color-navy)]" />
       <div>
         <p className="text-orange display text-4xl">{t('soldOut')}</p>
         <p className="mt-2 text-xl font-semibold">
