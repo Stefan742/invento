@@ -8,8 +8,9 @@ export const routing = defineRouting({
   locales,
   defaultLocale,
   localePrefix: 'always',
-  // `/` uses Accept-Language only to choose `en` for clearly English browsers; otherwise `mk`.
-  localeDetection: true,
+  // `/` always opens in Macedonian (owner's choice, 2026-12-14), whatever the browser language;
+  // visitors switch to English with the MK/EN button.
+  localeDetection: false,
   // No locale cookie: the public site sets no cookies at all (privacy, no consent banner).
   localeCookie: false,
   // hreflang alternates are emitted in page metadata instead of Link headers.

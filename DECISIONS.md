@@ -265,6 +265,10 @@ Full review in `docs/QA_REPORT.md`.
 - Automatic scrolling stops while the visitor hovers, touches (resumes 4 s after), or has keyboard focus in it, while the photo viewer is open, and when the gallery is off screen; there is always a Pause / Play button (WCAG 2.2.2). It never runs with prefers-reduced-motion.
 - Built into the existing `Lightbox` (one photo per view with CSS scroll-snap, so swiping and the no-JS fallback still work).
 
+## Macedonian first for everyone (2026-12-14)
+
+- `/` always redirects to `/mk`; browser language is no longer used (`localeDetection: false`). Before, clearly English browsers were sent to `/en`. English stays one tap away (MK/EN switch) and keeps its own URLs; hreflang `x-default` already pointed to `/mk`. Still no language cookie.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

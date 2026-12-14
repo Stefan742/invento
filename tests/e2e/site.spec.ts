@@ -13,12 +13,12 @@ test.describe('locale routing', () => {
     await ctx.close()
   })
 
-  test('/ redirects to /en for a clearly English browser', async ({ browser }) => {
+  test('/ opens in Macedonian even for an English browser', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'en-US', extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' } })
     const page = await ctx.newPage()
     await page.goto('/')
-    await expect(page).toHaveURL(/\/en$/)
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page).toHaveURL(/\/mk$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'mk')
     await ctx.close()
   })
 
