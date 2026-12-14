@@ -57,7 +57,10 @@
     "draftNotice": "DRAFT: needs owner/legal review.",
     "backHome": "Back to home",
     "madeIn": "Made in Macedonia",
-    "payOnDelivery": "Pay on delivery"
+    "payOnDelivery": "Pay on delivery",
+    "pause": "Pause",
+    "play": "Play",
+    "slideOf": "Photo {n} of {total}"
   },
   "nav": {
     "home": "Home",

@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 
 export type LightboxPhoto = {
   id: string
@@ -17,7 +17,33 @@ export type LightboxPhoto = {
   isPlaceholder?: boolean | null
 }
 
-type Labels = { close: string; previous: string; next: string; open: string; placeholder: string }
+type Labels = {
+  close: string
+  previous: string
+  next: string
+  open: string
+  placeholder: string
+  pause?: string
+  play?: string
+  /** "Photo {n} of {total}" */
+  slide?: string
+}
+
+/** One photo per view, scrolled sideways. `controls` adds arrows and dots (carousel). */
+export type Slider = { controls: boolean; autoplay: boolean; interval: number }
+
+const reducedQuery = '(prefers-reduced-motion: reduce)'
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(reducedQuery)
+      mq.addEventListener('change', cb)
+      return () => mq.removeEventListener('change', cb)
+    },
+    () => window.matchMedia(reducedQuery).matches,
+    () => false,
+  )
+}
 
 /**
  * Accessible lightbox on the native <dialog> element: focus trap, Esc to close and
@@ -31,6 +57,7 @@ export function Lightbox({
   listClassName,
   itemStyles,
   itemData,
+  slider,
 }: {
   photos: LightboxPhoto[]
   labels: Labels
@@ -40,6 +67,8 @@ export function Lightbox({
   itemStyles?: CSSProperties[]
   /** Optional per-item drift speed (home gallery parallax, M4). */
   itemData?: string[]
+  /** Kit page: one photo per view, optional arrows / dots and automatic advance. */
+  slider?: Slider
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState<number | null>(null)
@@ -72,9 +101,70 @@ export function Lightbox({
 
   const current = index !== null ? photos[index] : null
 
-  return (
-    <>
-      <ul className={listClassName}>
+  /* ---- slider: which photo is in view, arrows, dots, automatic advance ---- */
+  const listRef = useRef<HTMLUListElement>(null)
+  const [active, setActive] = useState(0)
+  const activeRef = useRef(0)
+  const [paused, setPaused] = useState(false) // the visitor pressed pause
+  const [holding, setHolding] = useState(false) // pointer over it or keyboard focus inside
+  const [inView, setInView] = useState(false)
+  const reduced = useReducedMotion()
+  const many = photos.length > 1
+
+  const goTo = useCallback(
+    (i: number) => {
+      const list = listRef.current
+      const item = list?.children[i] as HTMLElement | undefined
+      const first = list?.children[0] as HTMLElement | undefined
+      if (!list || !item || !first) return
+      list.scrollTo({ left: item.offsetLeft - first.offsetLeft, behavior: reduced ? 'auto' : 'smooth' })
+    },
+    [reduced],
+  )
+  const onScroll = () => {
+    const list = listRef.current
+    if (!list) return
+    const first = (list.children[0] as HTMLElement | undefined)?.offsetLeft ?? 0
+    let best = 0
+    for (let i = 0; i < list.children.length; i++) {
+      const d = Math.abs((list.children[i] as HTMLElement).offsetLeft - first - list.scrollLeft)
+      if (d < Math.abs((list.children[best] as HTMLElement).offsetLeft - first - list.scrollLeft)) best = i
+    }
+    activeRef.current = best
+    setActive(best)
+  }
+
+  // Only advance while the gallery is on screen.
+  useEffect(() => {
+    const list = listRef.current
+    if (!slider?.autoplay || !list) return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 })
+    io.observe(list)
+    return () => io.disconnect()
+  }, [slider?.autoplay])
+
+  const autoplaying = Boolean(slider?.autoplay && many && !reduced)
+  const running = autoplaying && !paused && !holding && inView && index === null
+  useEffect(() => {
+    if (!running) return
+    const id = window.setInterval(() => goTo((activeRef.current + 1) % photos.length), Math.max(2, slider?.interval ?? 4) * 1000)
+    return () => window.clearInterval(id)
+  }, [running, goTo, photos.length, slider?.interval])
+
+  const arrow = 'bg-paper text-navy border-navy grid h-12 w-12 place-items-center rounded-full border-[3px] text-xl font-black shadow-[3px_3px_0_0_var(--color-navy)] transition-transform hover:-translate-y-0.5'
+  const list = (
+    <ul
+      ref={slider ? listRef : undefined}
+      className={listClassName}
+      onScroll={slider ? onScroll : undefined}
+      onPointerEnter={slider ? () => setHolding(true) : undefined}
+      onPointerLeave={slider ? () => setHolding(false) : undefined}
+      onFocus={slider ? () => setHolding(true) : undefined}
+      onBlur={slider ? () => setHolding(false) : undefined}
+      onTouchStart={slider ? () => setHolding(true) : undefined}
+      onTouchEnd={slider ? () => window.setTimeout(() => setHolding(false), 4000) : undefined}
+      aria-roledescription={slider?.controls ? 'carousel' : undefined}
+    >
         {photos.map((p, i) => (
           <li key={p.id} style={itemStyles?.[i]} data-drift={itemData?.[i]}>
             <a
@@ -98,7 +188,54 @@ export function Lightbox({
             </a>
           </li>
         ))}
-      </ul>
+    </ul>
+  )
+
+  return (
+    <>
+      {slider && many ? (
+        <div className="relative">
+          <div className="relative">
+            {list}
+            {slider.controls ? (
+              <>
+                <button type="button" onClick={() => goTo((active - 1 + photos.length) % photos.length)} aria-label={labels.previous} className={`${arrow} absolute top-[calc(50%-0.75rem)] left-3 -translate-y-1/2`}>
+                  <span aria-hidden="true">←</span>
+                </button>
+                <button type="button" onClick={() => goTo((active + 1) % photos.length)} aria-label={labels.next} className={`${arrow} absolute top-[calc(50%-0.75rem)] right-3 -translate-y-1/2`}>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </>
+            ) : null}
+          </div>
+          <div className="mt-2 flex items-center justify-center gap-3">
+            {slider.controls ? (
+              <ol className="flex items-center gap-2" aria-label={labels.slide?.replace('{n}', String(active + 1)).replace('{total}', String(photos.length))}>
+                {photos.map((p, i) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={labels.slide?.replace('{n}', String(i + 1)).replace('{total}', String(photos.length)) ?? String(i + 1)}
+                      aria-current={i === active ? 'true' : undefined}
+                      className="grid h-8 w-8 place-items-center"
+                    >
+                      <span className={`border-navy block h-3.5 w-3.5 rounded-full border-[3px] transition-colors ${i === active ? 'bg-orange' : 'bg-transparent'}`} />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+            {autoplaying ? (
+              <button type="button" onClick={() => setPaused((v) => !v)} className="border-navy min-h-10 rounded-full border-[3px] px-4 text-sm font-bold" aria-pressed={paused}>
+                {paused ? `▶ ${labels.play ?? 'Play'}` : `❚❚ ${labels.pause ?? 'Pause'}`}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        list
+      )}
 
       <dialog
         ref={dialogRef}

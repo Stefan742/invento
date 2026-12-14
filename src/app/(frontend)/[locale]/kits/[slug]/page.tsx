@@ -114,8 +114,20 @@ export default async function KitPage({ params }: Props) {
                 next: tc('next'),
                 open: `${t('gallery')}: {title}`,
                 placeholder: tc('placeholder'),
+                pause: tc('pause'),
+                play: tc('play'),
+                slide: tc.raw('slideOf') as string,
               }}
-              listClassName="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
+              slider={{
+                controls: kit.galleryStyle === 'carousel',
+                autoplay: Boolean(kit.galleryAutoplay),
+                interval: kit.galleryInterval ?? 4,
+              }}
+              listClassName={
+                kit.galleryStyle === 'carousel'
+                  ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                  : 'flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3'
+              }
               itemStyles={photos.map(() => ({ flex: '0 0 100%', scrollSnapAlign: 'center' }))}
             />
           ) : (

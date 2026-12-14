@@ -182,6 +182,15 @@ export interface Kit {
    */
   gallery?: (number | Media)[] | null;
   /**
+   * How the photos show on the kit page. / Како се прикажуваат сликите.
+   */
+  galleryStyle?: ('scroll' | 'carousel') | null;
+  /**
+   * Goes to the next photo by itself; stops when the visitor touches it. / Сама оди на следната слика.
+   */
+  galleryAutoplay?: boolean | null;
+  galleryInterval?: number | null;
+  /**
    * Price in MKD (денари). Leave EMPTY if not decided: the site then shows "price coming soon". / Цена во денари. Оставете ПРАЗНО ако не е одлучено.
    */
   priceMKD?: number | null;
@@ -695,6 +704,9 @@ export interface KitsSelect<T extends boolean = true> {
   description?: T;
   heroImage?: T;
   gallery?: T;
+  galleryStyle?: T;
+  galleryAutoplay?: T;
+  galleryInterval?: T;
   priceMKD?: T;
   comingSoon?: T;
   stockTotal?: T;

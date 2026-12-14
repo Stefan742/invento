@@ -44,6 +44,7 @@ Things only you (the owner) can do or decide. Nothing here blocks development; t
 - [ ] **Prices** in MKD. Empty = "Price coming soon" on the site.
 - [ ] **Batch sizes / stock** (`stockTotal`, `stockRemaining`). The sample "14 of 20" is not real.
 - [ ] **Lead-time text** in your own words (e.g. "Ships within 5 days"). Empty = nothing shown.
+- [ ] Photo gallery per kit: choose **Side scroll** or **Carousel**, and tick **Move automatically** if you like (Admin → Kits → Photos).
 - [ ] Real **What's in the box / What you need at home / materials / build time** per kit.
 - [ ] **Safety notes** per kit. The default text "Recommended for ages X–Y. Adult supervision recommended." must be confirmed by you.
 - [ ] Confirm the age claim **"designed for ages 6–12, adult supervision recommended"** used across the site.

@@ -259,6 +259,12 @@ Full review in `docs/QA_REPORT.md`.
 - **Navy outline on the box everywhere** (hero, preloader, "pick your box"): the kraft box reads on navy without the white outline, as in the mockup. The floating parts keep their paper outline.
 - **Phone and tablet hero (below xl) follows the mockup:** box on top, the three words stacked left with only the middle one orange, the subline, one quiet line of facts (instead of three stickers), one full-width button and the "How it works" link under it. The second-language slogan, the bulb by word 2 and the underline/rocket of word 3 show only on xl. Desktop (xl) is unchanged apart from the box.
 
+## Kit photo gallery: carousel and automatic scroll (2026-12-14)
+
+- Per kit, in Admin → Kits → photos: **style** "Side scroll" (as before) or "Carousel" (arrows and dots), and **Move automatically** with seconds per photo (2–15, default 4). Migration `kit_gallery_options`.
+- Automatic scrolling stops while the visitor hovers, touches (resumes 4 s after), or has keyboard focus in it, while the photo viewer is open, and when the gallery is off screen; there is always a Pause / Play button (WCAG 2.2.2). It never runs with prefers-reduced-motion.
+- Built into the existing `Lightbox` (one photo per view with CSS scroll-snap, so swiping and the no-JS fallback still work).
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

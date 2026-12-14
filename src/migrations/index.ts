@@ -5,6 +5,7 @@ import * as migration_20261203_172141_contact_messages from './20261203_172141_c
 import * as migration_20261209_204635_sklopi_brand from './20261209_204635_sklopi_brand';
 import * as migration_20261210_232822_order_messages from './20261210_232822_order_messages';
 import * as migration_20261210_235411_instagram_studio from './20261210_235411_instagram_studio';
+import * as migration_20261214_174643_kit_gallery_options from './20261214_174643_kit_gallery_options';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261210_235411_instagram_studio.up,
     down: migration_20261210_235411_instagram_studio.down,
-    name: '20261210_235411_instagram_studio'
+    name: '20261210_235411_instagram_studio',
+  },
+  {
+    up: migration_20261214_174643_kit_gallery_options.up,
+    down: migration_20261214_174643_kit_gallery_options.down,
+    name: '20261214_174643_kit_gallery_options'
   },
 ];

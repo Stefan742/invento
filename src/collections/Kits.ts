@@ -78,6 +78,40 @@ export const Kits: CollectionConfig = {
               hasMany: true,
               admin: { description: 'Extra photos for the kit page. / Дополнителни слики.' },
             },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'galleryStyle',
+                  type: 'select',
+                  defaultValue: 'scroll',
+                  options: [
+                    { label: 'Side scroll / Лизгање настрана', value: 'scroll' },
+                    { label: 'Carousel with arrows / Карусел со стрелки', value: 'carousel' },
+                  ],
+                  admin: { width: '40%', description: 'How the photos show on the kit page. / Како се прикажуваат сликите.' },
+                },
+                {
+                  name: 'galleryAutoplay',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: 'Move automatically / Автоматски',
+                  admin: {
+                    width: '30%',
+                    description: 'Goes to the next photo by itself; stops when the visitor touches it. / Сама оди на следната слика.',
+                  },
+                },
+                {
+                  name: 'galleryInterval',
+                  type: 'number',
+                  defaultValue: 4,
+                  min: 2,
+                  max: 15,
+                  label: 'Seconds per photo / Секунди',
+                  admin: { width: '30%', condition: (data) => Boolean(data?.galleryAutoplay) },
+                },
+              ],
+            },
           ],
         },
         {
