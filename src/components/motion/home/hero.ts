@@ -10,9 +10,9 @@ type G = typeof GSAP
  * Hero (docs/04 B).
  * - On load: ГРАДИ letters drop and stack; ОТКРИВАЈ bulb flickers then a spotlight reveals the word;
  *   СОЗДАВАЈ gets a rocket that draws its underline. Replays on hover / tap.
- * - On scroll (pinned): the lid opens on its hinge, parts pop out, the camera dives into the box,
- *   the words split away and the background resolves to orange. The marble track (track.ts)
- *   picks up from there.
+ * - On scroll (pinned, phones and tablets only): the lid opens on its hinge, parts pop out, the
+ *   camera dives into the box, the words split away and the background resolves to orange. The
+ *   marble track (track.ts) picks up from there. In the two-column layout (lg+) the box stays still.
  */
 export function heroIntro(gsap: G, hero: HTMLElement) {
   const chars = hero.querySelectorAll<HTMLElement>('[data-hero-char]')
@@ -141,6 +141,6 @@ export function heroScroll(gsap: G, hero: HTMLElement, { desktop }: { desktop: b
     tl.scrollTrigger?.kill()
     tl.revert()
     pin.undo()
-    renderFlaps(boxArt, 1) // back to the static (open) drawing
+    renderFlaps(boxArt, 0) // back to the static (closed) drawing
   }
 }

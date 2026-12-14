@@ -44,8 +44,8 @@ export function HomeMotion() {
       let trackApi: ReturnType<typeof track.createTrack> | null = null
       let stopPhysics: (() => void) | null = null
 
-      mm.add({ desktop: MQ.desktop, touch: MQ.touch }, (context) => {
-        const { desktop } = context.conditions as { desktop: boolean; touch: boolean }
+      mm.add({ desktop: MQ.desktop, touch: MQ.touch, wide: MQ.wideHero }, (context) => {
+        const { desktop, wide } = context.conditions as { desktop: boolean; touch: boolean; wide: boolean }
         const local: (() => void)[] = []
 
         if (heroEl && motionEnabled('hero')) {
@@ -65,8 +65,12 @@ export function HomeMotion() {
               window.removeEventListener(PRELOADER_SKIP_EVENT, startIntro)
             })
           } else startIntro()
-          const undoScroll = hero.heroScroll(gsap, heroEl, { desktop })
-          if (undoScroll) local.push(undoScroll)
+          // Two-column hero (lg+): only the words animate, the box stays closed and still.
+          // Phones and tablets: the box opens on scroll and the page dives into it.
+          if (!wide) {
+            const undoScroll = hero.heroScroll(gsap, heroEl, { desktop })
+            if (undoScroll) local.push(undoScroll)
+          }
         }
         if (motionEnabled('showcase') && desktop) {
           const undo = sections.showcasePin(gsap, main)

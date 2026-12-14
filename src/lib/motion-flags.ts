@@ -51,6 +51,8 @@ export function motionEnabled(feature: MotionFeature, off: Set<string> = BUILD_O
 
 /** Media queries for the three gsap.matchMedia() branches (docs/04). */
 export const MQ = {
+  /** The hero's two-column layout (Tailwind lg): its box stays still there. */
+  wideHero: '(prefers-reduced-motion: no-preference) and (min-width: 1024px)',
   desktop: '(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 1024px)',
   touch: '(prefers-reduced-motion: no-preference) and (not ((pointer: fine) and (min-width: 1024px)))',
   reduced: '(prefers-reduced-motion: reduce)',

@@ -269,6 +269,13 @@ Full review in `docs/QA_REPORT.md`.
 
 - `/` always redirects to `/mk`; browser language is no longer used (`localeDetection: false`). Before, clearly English browsers were sent to `/en`. English stays one tap away (MK/EN switch) and keeps its own URLs; hreflang `x-default` already pointed to `/mk`. Still no language cookie.
 
+## Two-column desktop hero (2026-12-14)
+
+- **From lg (1024 px):** text on the left (the three stacked words, subline, one facts line, button and link), the big closed box on the right, as in the owner's design. The three-column xl layout, the fact stickers and the second-language slogan are gone.
+- **Only the words animate on lg** (letters drop, spotlight with bulb, rocket underline); the box stays closed and still: no scroll pin, no opening, no dive (`MQ.wideHero` skips `heroScroll`; it includes the reduced-motion guard because gsap.matchMedia runs when any condition matches). Phones and tablets keep the opening and the dive.
+- **Static box is now the closed one** (server HTML and reduced motion); the parts start hidden and only appear when the phone scroll opens the box.
+- **Intro hand-off fixed:** the box landed off-centre (147 px high on desktop) because the drop squash left `transformOrigin` at the bottom edge; it now scales from the centre, is measured when the flight starts, and the hero box stays hidden until the two line up exactly (checked: 0 px offset at 1440, 1024 and 390 wide).
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

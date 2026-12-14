@@ -131,20 +131,39 @@ export function Preloader({ line, skipLabel }: { line: string; skipLabel: string
         tl.to(box, { keyframes: { x: [-10, 9, -6, 4, 0] }, duration: 0.25, ease: 'none' })
         // …then hands off to the hero box (same position and size), and the overlay fades.
         if (heroBox) {
-          const a = box.getBoundingClientRect()
-          const b = heroBox.getBoundingClientRect()
-          if (b.width > 0) {
-            tl.to(box, {
+          // Hide the hero's own box until this one lands on it, so there are never two boxes.
+          tl.set(heroBox, { opacity: 0 }, 0)
+          // Measured when the flight starts (not before the flaps close): the hero can still move
+          // while fonts and layout settle, and then the boxes would not line up.
+          const target = () => {
+            const a = box.getBoundingClientRect()
+            const b = heroBox.getBoundingClientRect()
+            if (!b.width) return { x: 0, y: 0, scale: 1 }
+            return {
               x: b.left + b.width / 2 - (a.left + a.width / 2),
               y: b.top + b.height / 2 - (a.top + a.height / 2),
               scale: b.width / a.width,
-              duration: 0.5,
-              ease: 'power3.inOut',
-            })
+            }
           }
+          let t = { x: 0, y: 0, scale: 1 }
+          tl.call(() => {
+            // The landing squash left the origin at the bottom edge; scale from the centre instead.
+            gsap.set(box, { transformOrigin: '50% 50%' })
+            t = target()
+          })
+          // Relative moves: the box may already carry a transform from its entrance.
+          tl.to(box, {
+            x: () => `+=${t.x}`,
+            y: () => `+=${t.y}`,
+            scale: () => Number(gsap.getProperty(box, 'scale')) * t.scale,
+            duration: 0.5,
+            ease: 'power3.inOut',
+          })
         }
         tl.to(root.querySelectorAll('[data-preloader-fade]'), { opacity: 0, duration: 0.3 }, '<')
         tl.to(root, { backgroundColor: 'rgba(13,27,42,0)', duration: 0.35 }, '<0.15')
+        // The two boxes now line up exactly: show the hero's underneath, then fade this one out on top.
+        if (heroBox) tl.set(heroBox, { clearProps: 'opacity' })
         tl.to(box, { opacity: 0, duration: 0.2 })
       }
 
