@@ -272,7 +272,7 @@ Full review in `docs/QA_REPORT.md`.
 ## Two-column desktop hero (2026-12-14)
 
 - **From lg (1024 px):** text on the left (the three stacked words, subline, one facts line, button and link), the big closed box on the right, as in the owner's design. The three-column xl layout, the fact stickers and the second-language slogan are gone.
-- **Only the words animate on lg** (letters drop, spotlight with bulb, rocket underline); the box stays closed and still: no scroll pin, no opening, no dive (`MQ.wideHero` skips `heroScroll`; it includes the reduced-motion guard because gsap.matchMedia runs when any condition matches). Phones and tablets keep the opening and the dive.
+- **Scroll animation kept on every size** (owner, 2026-12-14): the box opens, the parts pop out, the words split away and the page dives into the orange section, also in the two-column layout. (A first version had turned the box animation off on desktop; reverted.) On lg the parts sit closer to the much bigger box so they stay on screen under the header.
 - **Static box is now the closed one** (server HTML and reduced motion); the parts start hidden and only appear when the phone scroll opens the box.
 - **Intro hand-off fixed:** the box landed off-centre (147 px high on desktop) because the drop squash left `transformOrigin` at the bottom edge; it now scales from the centre, is measured when the flight starts, and the hero box stays hidden until the two line up exactly (checked: 0 px offset at 1440, 1024 and 390 wide).
 

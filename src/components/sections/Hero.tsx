@@ -27,7 +27,7 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
       className="min-h-[100dvh] pt-[var(--header-h)]"
       gears={false}
     >
-      {/* Orange "inside of the box" that the scroll dive reveals (phones). Invisible without JS. */}
+      {/* Orange "inside of the box" that the scroll dive reveals. Invisible without JS. */}
       <div
         aria-hidden="true"
         data-hero-orange
@@ -37,22 +37,22 @@ export async function Hero({ locale, home }: { locale: Locale; home: HomePage })
       {/* One calm layout (owner's designs, 2026-12-11 / 12-14):
             phones and tablets: box on top, then the words, subline, facts and the button.
             lg and up: two columns, text on the left, the big closed box on the right.
-          Only the words animate on lg; on phones the box also opens and the page dives into it. */}
+          On scroll the box opens, parts pop out and the page dives into it (all sizes). */}
       <div className="container-x relative flex min-h-[calc(100dvh-var(--header-h))] flex-col justify-center py-[clamp(1rem,3svh,2.5rem)]">
         <div className="relative flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto_auto_auto_auto_1fr] lg:items-center lg:gap-x-[clamp(2rem,5vw,6rem)]">
-          {/* The box: first on phones, the whole right column on lg. Parts pop out of it on phones. */}
+          {/* The box: first on phones, the whole right column on lg. Parts pop out of it on scroll. */}
           <span
             aria-hidden="true"
             className="relative mt-[calc(min(52vw,15rem,26svh)*0.3)] mb-[clamp(1rem,3svh,2rem)] block w-[min(52vw,15rem,26svh)] self-center [--ink:var(--color-paper)] lg:col-start-2 lg:row-[1/7] lg:m-0 lg:w-[min(112%,44rem,82svh)] lg:justify-self-center lg:-mt-[6svh]"
             data-hero-box
           >
-            <span data-hero-part className="absolute -top-[14%] left-[2%] block w-[24%] rotate-[-12deg] opacity-0 lg:hidden">
+            <span data-hero-part className="absolute -top-[14%] left-[2%] block w-[24%] rotate-[-12deg] opacity-0 lg:top-[2%] lg:left-[6%] lg:w-[15%]">
               <Illustration name="gear" className="w-full" />
             </span>
-            <span data-hero-part className="absolute -top-[30%] left-[38%] block w-[22%] rotate-[6deg] opacity-0 lg:hidden">
+            <span data-hero-part className="absolute -top-[30%] left-[38%] block w-[22%] rotate-[6deg] opacity-0 lg:-top-[4%] lg:left-[42%] lg:w-[14%]">
               <Illustration name="bulb" className="w-full" />
             </span>
-            <span data-hero-part className="absolute -top-[18%] right-[0%] block w-[26%] opacity-0 lg:hidden">
+            <span data-hero-part className="absolute -top-[18%] right-[0%] block w-[26%] opacity-0 lg:top-[1%] lg:right-[6%] lg:w-[16%]">
               <Illustration name="rocket" className="w-full" />
             </span>
             <span data-hero-boxart className="block [--ink:var(--color-navy)] lg:drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]">

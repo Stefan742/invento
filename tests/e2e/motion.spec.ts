@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test'
 
 test.describe('preloader', () => {
   test('shows on the first home visit, can be skipped, and not again this session', async ({ page }) => {
-    await page.goto('/mk')
+    // Don't wait for the full load: the intro is short (≈2.5 s) and can be over by then on a busy machine.
+    await page.goto('/mk', { waitUntil: 'commit' })
     const overlay = page.locator('[data-preloader]')
     await expect(overlay).toBeVisible()
     // Skip appears after ~800 ms
@@ -25,7 +26,7 @@ test.describe('preloader', () => {
   })
 
   test('Escape skips it', async ({ page }) => {
-    await page.goto('/mk')
+    await page.goto('/mk', { waitUntil: 'commit' })
     await expect(page.locator('[data-preloader]')).toBeVisible()
     await page.waitForTimeout(400)
     await page.keyboard.press('Escape')
