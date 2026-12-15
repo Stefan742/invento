@@ -2,7 +2,7 @@ import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, Endpoint } 
 
 import { isAdminUser } from '../access'
 import { revalidateTags } from './revalidate'
-import { lockKit } from '../lib/db'
+import { lockKit, saveStock } from '../lib/db'
 import { sendOwnerNotification } from '../lib/email'
 import { restoreQuantities } from '../lib/order'
 import type { Order } from '../payload-types'
@@ -24,12 +24,7 @@ export const restoreStockOnCancel: CollectionBeforeChangeHook<Order> = async ({ 
     const kit = await req.payload.findByID({ collection: 'kits', id: line.kitId, depth: 0, draft: false, req })
     if (typeof kit.stockTotal !== 'number') continue
     const current = typeof kit.stockRemaining === 'number' ? kit.stockRemaining : 0
-    await req.payload.update({
-      collection: 'kits',
-      id: kit.id,
-      data: { stockRemaining: Math.min(kit.stockTotal, current + line.quantity) },
-      req,
-    })
+    await saveStock(req.payload, req, kit.id, Math.min(kit.stockTotal, current + line.quantity))
   }
   await revalidateTags(['kits'])
   return { ...data, stockRestored: true }
@@ -43,6 +38,7 @@ export const anonymizeOrder: CollectionBeforeChangeHook<Order> = async ({ data }
     customerName: ANONYMIZED,
     phone: ANONYMIZED,
     email: null,
+    instagram: null,
     city: ANONYMIZED,
     address: ANONYMIZED,
     notes: null,
@@ -50,6 +46,16 @@ export const anonymizeOrder: CollectionBeforeChangeHook<Order> = async ({ data }
     anonymizeNow: false,
     anonymizedAt: new Date().toISOString(),
   }
+}
+
+/** The owner types the delivery price into an order: the total follows, unless they set it by hand. */
+export const addDeliveryPrice: CollectionBeforeChangeHook<Order> = async ({ data, originalDoc, operation }) => {
+  if (operation !== 'update' || !originalDoc) return data
+  const now = { ...originalDoc, ...data }
+  const feeChanged = (now.shippingFee ?? null) !== (originalDoc.shippingFee ?? null)
+  const totalByHand = (now.total ?? null) !== (originalDoc.total ?? null)
+  if (!feeChanged || totalByHand || typeof now.subtotal !== 'number') return data
+  return { ...data, total: typeof now.shippingFee === 'number' ? now.subtotal + now.shippingFee : null }
 }
 
 /** Owner email for orders created anywhere except the order route (which sends after commit). */
@@ -79,13 +85,15 @@ export const exportOrdersCsv: Endpoint = {
       return Response.json({ message: 'Forbidden' }, { status: 403 })
     }
     const res = await req.payload.find({ collection: 'orders', limit: 10000, depth: 0, sort: '-createdAt', req })
-    const header = ['ref', 'createdAt', 'status', 'customerName', 'phone', 'email', 'city', 'address', 'items', 'subtotal', 'shippingFee', 'total', 'paymentMethod', 'notes']
+    const header = ['ref', 'createdAt', 'status', 'customerName', 'phone', 'contactVia', 'instagram', 'email', 'city', 'address', 'items', 'subtotal', 'shippingFee', 'total', 'paymentMethod', 'notes']
     const rows = res.docs.map((o) => [
       o.ref,
       o.createdAt,
       o.status,
       o.customerName,
       o.phone,
+      o.preferredContact,
+      o.instagram,
       o.email,
       o.city,
       o.address,

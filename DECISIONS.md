@@ -287,6 +287,16 @@ Full review in `docs/QA_REPORT.md`.
 - **Sending is by hand on Viber** (copied message + opened chat), like the order messages: Viber has no free way to send automatically.
 - **Migration `order_messages` rewritten in plain SQL.** It used the Payload API, which reads with today's schema, so every new database failed on columns added later. Databases that already ran it are not affected. Rule: migrations never use the Payload API.
 
+## Ordering: sent, then accepted (2026-12-15)
+
+- **The customer sends an order, the owner accepts it and writes.** The customer never confirms, copies or sends anything. The "order sent" page says so and shows what happens next. Opened again later, it shows the order's current state. This replaces "send the order on Viber" with a copied summary.
+- **One page, three numbered steps** (box and price, address, where to write). A step's number turns into a tick when it is complete, using the same Zod schema as the server.
+- **Contact is Viber or Instagram only** (the owner does not call). Viber uses the phone the courier needs anyway; Instagram asks for a username. The email field and the customer email are gone; old orders keep their values.
+- **A kit needs a price to be ordered;** without one it counts as "coming soon" everywhere, including the order route.
+- **The delivery price can come later.** Site settings → delivery price, for every order. While it is empty the total reads "1.100 ден. + достава", and the owner types it into the order: the total and the message follow.
+- **Saved texts were updated by migration only where they were still the seeded ones.** The policy pages (drafts for legal review) were not touched.
+- **Bug fixed:** a kit named in only one language could not be ordered or cancelled in the other, because saving its stock validated the missing title. `saveStock` now saves in a language that has a name.
+
 ## Kits that can't be ordered yet (2026-12-15)
 
 - **Closed-box card** (owner's choice): navy card, the taped SKLOPI box instead of the photo, orange tape for "Наскоро", paper tape for "Распродадено". The same state shows on the kit page and in the home showcase. "Most popular" is hidden on a kit that is not out yet.

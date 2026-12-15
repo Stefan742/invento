@@ -71,9 +71,9 @@ All pages render on request from data in a tagged cache (`src/lib/data.ts`). Eve
 
 1. Cart (browser only: kit ids + quantities) → `/order` form → `POST /api/order`.
 2. The route validates with the same Zod schema as the form and runs the anti-spam checks. Then, in **one transaction**, it locks each kit row, checks and decrements stock, takes the next `SKL-` number from a PostgreSQL sequence, and creates the order.
-3. After commit: public stock is refreshed, the owner gets an email, and the customer gets one if they gave an email.
-4. The customer lands on `/order/<random token>`: reference, items, "Open Viber" and "Copy order summary". No personal data on that page.
-5. In the admin the owner moves the status `new → confirmed → in production → shipped → delivered`, or `cancelled` (puts stock back, once). Orders export to CSV and can be anonymised on request.
+3. After commit: public stock is refreshed and the owner gets an email (if email is set up).
+4. The customer lands on `/order/<random token>`: "order sent", the reference, the items and what happens next. No personal data on that page, and nothing left for them to do.
+5. In the admin the owner accepts the order (`new → confirmed`) and sends the ready message on Viber or Instagram, then moves it on: `confirmed → in production → shipped → delivered`, or `cancelled` (puts stock back, once). Orders export to CSV and can be anonymised on request.
 
 Pause all orders: Admin → Site settings → Orders → untick **Orders are open**.
 

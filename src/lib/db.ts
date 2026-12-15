@@ -42,3 +42,19 @@ export async function nextOrderNumber(payload: Payload, req: Partial<PayloadRequ
   const res = await tx.execute(sql`select nextval('order_ref_seq') as n`)
   return Number(res.rows[0].n)
 }
+
+/**
+ * Saves a kit's stock. Payload checks the whole kit in the language of the request, so a kit named
+ * in only one language could not be ordered (or an order cancelled) in the other. This saves it in
+ * a language that has a name, and puts the request's language back.
+ */
+export async function saveStock(payload: Payload, req: PayloadRequest, kitId: number, stockRemaining: number) {
+  const before = req.locale
+  try {
+    const kit = await payload.findByID({ collection: 'kits', id: kitId, locale: 'all', depth: 0, draft: false, req })
+    const title = kit.title as unknown as Partial<Record<'mk' | 'en', string>> | null
+    await payload.update({ collection: 'kits', id: kitId, data: { stockRemaining }, locale: title?.mk || !title?.en ? 'mk' : 'en', req })
+  } finally {
+    req.locale = before
+  }
+}

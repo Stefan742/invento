@@ -51,6 +51,11 @@ Things only you (the owner) can do or decide. Nothing here blocks development; t
 
 ## Delivery and payment
 
+- [ ] **Price for every box** (Admin → Kits → Price & stock). A box without a price shows as "Наскоро" and cannot be ordered.
+- [ ] **Delivery price** once you know it: Admin → Site settings → Orders. Until then customers see "+ достава", and you can type the price into each order before sending the "accepted" message.
+- [ ] **Your Instagram** (Admin → Site settings → Contact), since customers can choose to be written to there.
+- [ ] **Privacy page:** it should also mention the Instagram username customers may leave with an order.
+
 - [ ] Choose a **courier**, **delivery cost** (`shippingFlatFee` in Site settings; empty = "confirmed on Viber") and realistic **delivery times**.
 - [ ] Confirm the "How it works" wording once delivery/payment rules are decided (Admin → Home page → How it works).
 - [ ] Review the **order success note** ("what happens next") in Site settings.

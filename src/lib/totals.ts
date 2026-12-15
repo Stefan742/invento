@@ -5,8 +5,8 @@
 export type PricedLine = { price: number | null | undefined; quantity: number }
 
 /**
- * Totals with unknown prices (docs/06): if any line price is empty, subtotal and total are null
- * and the UI says the total is confirmed on Viber. A null shipping fee makes the total null too.
+ * Totals with unknown parts: any empty line price makes subtotal and total null (such kits cannot be
+ * ordered). An empty delivery price keeps the subtotal; the UI then says "… + delivery".
  */
 export function computeTotals(lines: PricedLine[], shippingFee: number | null | undefined) {
   const known = lines.length > 0 && lines.every((l) => typeof l.price === 'number')

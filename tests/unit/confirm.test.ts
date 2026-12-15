@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_ORDER_MESSAGES, intlPhone, renderOrderMessage, stageForStatus, viberChatLink } from '@/lib/confirm'
+import { amountToPay, DEFAULT_ORDER_MESSAGES, instagramProfile, intlPhone, renderOrderMessage, stageForStatus, viberChatLink } from '@/lib/confirm'
 
 describe('order messages', () => {
   it('turns stored numbers into international ones', () => {
@@ -32,9 +32,9 @@ describe('order messages', () => {
   it('fills the placeholders', () => {
     const t = renderOrderMessage(DEFAULT_ORDER_MESSAGES.mk.confirmed, order)
     expect(t).toContain('Здраво Ана!')
-    expect(t).toContain('SKL-0012 е примена')
+    expect(t).toContain('SKL-0012 е прифатена')
     expect(t).toContain('• Мини катапулта × 2')
-    expect(t).toMatch(/Плаќате 1.?200 ден\. при достава/)
+    expect(t).toContain('Плаќате при достава: 1.200 ден. Ви благодариме!')
     expect(renderOrderMessage(DEFAULT_ORDER_MESSAGES.mk.shipped, order)).toContain('на пат до Скопје, Партизанска 1.')
   })
 
@@ -42,8 +42,20 @@ describe('order messages', () => {
     for (const locale of ['mk', 'en'] as const)
       for (const text of Object.values(DEFAULT_ORDER_MESSAGES[locale])) expect(text).not.toContain('?')
     const t = renderOrderMessage(DEFAULT_ORDER_MESSAGES.en.confirmed, { ...order, locale: 'en', total: null })
-    expect(t).toContain('You pay the agreed amount on delivery.')
+    expect(t).toContain('You pay on delivery: the agreed amount.')
     expect(t).not.toMatch(/MKD/)
+  })
+
+  it('says what to pay, with the delivery price as soon as it is known', () => {
+    expect(amountToPay({ subtotal: 1100 }, 'mk')).toBe('1.100 ден + достава')
+    expect(amountToPay({ subtotal: 1100, shippingFee: 150 }, 'mk')).toBe('1.250 ден')
+    expect(amountToPay({ subtotal: 1100, shippingFee: 0 }, 'en')).toBe('1,100 MKD')
+    expect(amountToPay({ subtotal: null, total: null }, 'mk')).toBeNull()
+  })
+
+  it('links to the Instagram profile', () => {
+    expect(instagramProfile('ana.petrova')).toBe('https://www.instagram.com/ana.petrova/')
+    expect(instagramProfile(null)).toBeNull()
   })
 
   it('reads well without a name and keeps unknown placeholders', () => {

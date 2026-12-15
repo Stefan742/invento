@@ -2,8 +2,9 @@ import type { Locale } from '@/i18n/routing'
 
 const intlLocale = (locale: Locale) => (locale === 'mk' ? 'mk-MK' : 'en-GB')
 
+/** 1.100 in Macedonian. Some browsers do not know mk-MK and would write 1,100, so German, which groups the same way. */
 export function formatPrice(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(value)
+  return new Intl.NumberFormat(locale === 'mk' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 0 }).format(value)
 }
 
 export function formatDate(iso: string, locale: Locale): string {

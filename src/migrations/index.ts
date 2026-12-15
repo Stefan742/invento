@@ -8,6 +8,7 @@ import * as migration_20261210_235411_instagram_studio from './20261210_235411_i
 import * as migration_20261214_174643_kit_gallery_options from './20261214_174643_kit_gallery_options';
 import * as migration_20261215_174152_hall_of_fame from './20261215_174152_hall_of_fame';
 import * as migration_20261215_180849_kit_release_date from './20261215_180849_kit_release_date';
+import * as migration_20261215_184736_order_accept_flow from './20261215_184736_order_accept_flow';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261215_180849_kit_release_date.up,
     down: migration_20261215_180849_kit_release_date.down,
-    name: '20261215_180849_kit_release_date'
+    name: '20261215_180849_kit_release_date',
+  },
+  {
+    up: migration_20261215_184736_order_accept_flow.up,
+    down: migration_20261215_184736_order_accept_flow.down,
+    name: '20261215_184736_order_accept_flow'
   },
 ];

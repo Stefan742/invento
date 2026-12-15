@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '../access'
-import { anonymizeOrder, exportOrdersCsv, notifyOnCreate, restoreStockOnCancel } from '../hooks/orders'
+import { addDeliveryPrice, anonymizeOrder, exportOrdersCsv, notifyOnCreate, restoreStockOnCancel } from '../hooks/orders'
 
 export const ORDER_STATUSES = [
   'new',
@@ -15,7 +15,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   new: 'New / Нова',
-  confirmed: 'Confirmed / Потврдена',
+  confirmed: 'Accepted / Прифатена',
   in_production: 'In production / Во изработка',
   shipped: 'Shipped / Испратена',
   delivered: 'Delivered / Доставена',
@@ -35,7 +35,7 @@ export const Orders: CollectionConfig = {
     defaultColumns: ['ref', 'status', 'customerName', 'phone', 'total', 'createdAt'],
     listSearchableFields: ['ref', 'customerName', 'phone', 'email'],
     description:
-      'Order requests from the website. Confirm each on Viber, then move the status along: new → confirmed → in production → shipped → delivered (or cancelled). / Нарачки од страницата. Потврдете ја секоја на Viber.',
+      'New orders wait for you to accept them: set the status to Accepted, save, and send the message. The customer was told you will write. Then: in production → shipped → delivered (or cancelled). / Новите нарачки чекаат да ги прифатите: одберете „Прифатена“, зачувајте и пратете ја пораката.',
     components: {
       beforeListTable: ['/components/admin/OrdersExportLink#OrdersExportLink'],
     },
@@ -43,13 +43,13 @@ export const Orders: CollectionConfig = {
   defaultSort: '-createdAt',
   access: adminOnly,
   hooks: {
-    beforeChange: [anonymizeOrder, restoreStockOnCancel],
+    beforeChange: [anonymizeOrder, addDeliveryPrice, restoreStockOnCancel],
     afterChange: [notifyOnCreate],
   },
   endpoints: [exportOrdersCsv],
   fields: [
     {
-      // Buttons only, no data: confirm with the customer on Viber / by phone in two clicks.
+      // Buttons only, no data: write to the customer on Viber or Instagram in two clicks.
       name: 'contactActions',
       type: 'ui',
       admin: { components: { Field: '/components/admin/OrderContactActions#OrderContactActions' } },
@@ -93,18 +93,28 @@ export const Orders: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'email', type: 'email', admin: { width: '50%' } },
             {
               name: 'preferredContact',
+              label: 'Write to them on / Пишете им на',
               type: 'select',
               defaultValue: 'viber',
               options: [
                 { label: 'Viber', value: 'viber' },
+                { label: 'Instagram', value: 'instagram' },
+                // Only on orders from before 2026-12-15.
                 { label: 'Phone / Телефон', value: 'phone' },
                 { label: 'Email', value: 'email' },
               ],
               admin: { width: '50%' },
             },
+            {
+              name: 'instagram',
+              type: 'text',
+              maxLength: 30,
+              label: 'Instagram username / Корисничко име',
+              admin: { width: '50%', condition: (data) => data?.preferredContact === 'instagram' || Boolean(data?.instagram) },
+            },
+            { name: 'email', type: 'email', admin: { width: '50%', condition: (data) => Boolean(data?.email) } },
           ],
         },
         {
@@ -159,7 +169,13 @@ export const Orders: CollectionConfig = {
         {
           name: 'shippingFee',
           type: 'number',
-          admin: { width: '33%', description: 'Empty when not set in settings.' },
+          label: 'Delivery price / Достава',
+          min: 0,
+          admin: {
+            width: '33%',
+            description:
+              'Comes from Site settings. Empty there? Type it here for this order: the total and the message include it. / Од Site settings. Ако е празно, внесете ја тука за оваа нарачка.',
+          },
         },
         { name: 'total', type: 'number', admin: { width: '33%' } },
       ],

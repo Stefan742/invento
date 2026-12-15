@@ -13,9 +13,9 @@ import { revalidateTags } from '@/hooks/revalidate'
 import type { Order } from '@/payload-types'
 
 import { getAvailability } from './availability'
-import { lockKit, nextOrderNumber } from './db'
-import { sendCustomerConfirmation, sendOwnerNotification } from './email'
-import { checkStock, computeTotals, formatOrderRef, mergeLines, normalisePhone, type OrderData } from './order'
+import { lockKit, nextOrderNumber, saveStock } from './db'
+import { sendOwnerNotification } from './email'
+import { checkStock, computeTotals, formatOrderRef, mergeLines, normaliseInstagram, normalisePhone, type ContactChannel, type OrderData } from './order'
 import { showPlaceholders } from './placeholders'
 
 export type CreateOrderResult =
@@ -82,13 +82,7 @@ export async function createOrder(payload: Payload, data: OrderData): Promise<Cr
         continue
       }
       if (stock.remainingAfter !== null) {
-        await payload.update({
-          collection: 'kits',
-          id: kit.id,
-          data: { stockRemaining: stock.remainingAfter },
-          locale: data.locale,
-          req,
-        })
+        await saveStock(payload, req, kit.id, stock.remainingAfter)
       }
       snapshots.push({
         kit: kit.id,
@@ -116,11 +110,11 @@ export async function createOrder(payload: Payload, data: OrderData): Promise<Cr
         status: 'new',
         customerName: data.customerName,
         phone: normalisePhone(data.phone) ?? data.phone,
-        email: data.email || null,
         city: data.city,
         address: data.address,
         notes: data.notes || null,
         preferredContact: data.preferredContact,
+        instagram: data.preferredContact === 'instagram' ? normaliseInstagram(data.instagram) : null,
         locale: data.locale,
         items: snapshots,
         ...totals,
@@ -132,9 +126,9 @@ export async function createOrder(payload: Payload, data: OrderData): Promise<Cr
 
     await commitTransaction(req)
 
-    // After commit: refresh the public stock numbers and send emails (failures never undo an order).
+    // After commit: refresh the public stock numbers and tell the owner (a failure never undoes an order).
     await revalidateTags(['kits'])
-    await notify(payload, order, settings.orderSuccessNote, order.locale === 'en' ? 'en' : 'mk')
+    await notify(payload, order)
     return { ok: true, token, ref }
   } catch (err) {
     await killTransaction(req)
@@ -145,21 +139,11 @@ export async function createOrder(payload: Payload, data: OrderData): Promise<Cr
   }
 }
 
-async function notify(payload: Payload, order: Order, mkNote: string | null | undefined, locale: 'mk' | 'en') {
+async function notify(payload: Payload, order: Order) {
   try {
     await sendOwnerNotification(payload, order)
   } catch (err) {
     payload.logger.error({ msg: 'owner notification failed', ref: order.ref, err: (err as Error).message })
-  }
-  try {
-    let note = mkNote
-    if (locale === 'en') {
-      const en = await payload.findGlobal({ slug: 'site-settings', locale: 'en', depth: 0 })
-      note = en.orderSuccessNote
-    }
-    await sendCustomerConfirmation(payload, order, note)
-  } catch (err) {
-    payload.logger.error({ msg: 'customer confirmation failed', ref: order.ref, err: (err as Error).message })
   }
 }
 
@@ -171,13 +155,14 @@ export async function getOrderByToken(payload: Payload, token: string) {
     where: { publicToken: { equals: token } },
     limit: 1,
     depth: 0,
-    select: { ref: true, items: true, subtotal: true, shippingFee: true, total: true, locale: true, status: true },
+    select: { ref: true, items: true, subtotal: true, shippingFee: true, total: true, status: true, preferredContact: true },
   })
   const o = res.docs[0]
   if (!o) return null
   return {
     ref: o.ref as string,
     status: o.status,
+    channel: (o.preferredContact === 'instagram' ? 'instagram' : 'viber') as ContactChannel,
     items: (o.items ?? []).map((i) => ({ title: i.titleSnapshot, quantity: i.quantity, price: i.priceSnapshot ?? null })),
     subtotal: o.subtotal ?? null,
     shippingFee: o.shippingFee ?? null,

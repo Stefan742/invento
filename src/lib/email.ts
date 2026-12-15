@@ -2,24 +2,18 @@ import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
 
+import { amountToPay } from './confirm'
 import { formatPrice } from './format'
 import { siteUrl } from './seo'
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-function lines(order: Order, locale: 'mk' | 'en') {
+function lines(order: Order) {
   return (order.items ?? []).map((i) => {
-    const price = typeof i.priceSnapshot === 'number' ? ` · ${formatPrice(i.priceSnapshot, locale)} ${locale === 'mk' ? 'ден.' : 'MKD'}` : ''
+    const price = typeof i.priceSnapshot === 'number' ? ` · ${formatPrice(i.priceSnapshot, 'mk')} ден.` : ''
     return `${i.titleSnapshot} × ${i.quantity}${price}`
   })
-}
-
-function totalLine(order: Order, locale: 'mk' | 'en') {
-  if (typeof order.total === 'number') {
-    return locale === 'mk' ? `Вкупно: ${formatPrice(order.total, 'mk')} ден.` : `Total: ${formatPrice(order.total, 'en')} MKD`
-  }
-  return locale === 'mk' ? 'Вкупниот износ ќе го потврдиме на Viber.' : 'We will confirm the total on Viber.'
 }
 
 const html = (paragraphs: string[]) =>
@@ -43,15 +37,14 @@ export async function sendOwnerNotification(payload: Payload, order: Order) {
   }
   const body = [
     `Нова нарачка / New order: ${order.ref}`,
-    lines(order, 'mk').join('\n'),
-    totalLine(order, 'mk'),
+    lines(order).join('\n'),
+    `Вкупно / Total: ${amountToPay(order, 'mk') ?? '?'}`,
     [
       `Име / Name: ${order.customerName}`,
       `Телефон / Phone: ${order.phone}`,
-      order.email ? `Email: ${order.email}` : '',
       `Град / City: ${order.city}`,
       `Адреса / Address: ${order.address}`,
-      `Контакт / Contact via: ${order.preferredContact}`,
+      `Контакт / Contact via: ${order.preferredContact}${order.instagram ? ` @${order.instagram}` : ''}`,
       `Јазик / Language: ${order.locale}`,
     ]
       .filter(Boolean)
@@ -62,35 +55,6 @@ export async function sendOwnerNotification(payload: Payload, order: Order) {
   await payload.sendEmail({
     to,
     subject: `Нова нарачка ${order.ref} / New order`,
-    text: body.join('\n\n'),
-    html: html(body),
-  })
-}
-
-/** Plain confirmation to the customer, only when they gave an email. */
-export async function sendCustomerConfirmation(payload: Payload, order: Order, successNote?: string | null) {
-  if (!order.email) return
-  const mk = order.locale !== 'en'
-  const body = mk
-    ? [
-        `Здраво ${order.customerName},`,
-        `Ја примивме вашата нарачка ${order.ref}.`,
-        lines(order, 'mk').join('\n'),
-        totalLine(order, 'mk'),
-        successNote || 'Ќе ви пишеме на Viber за да ја потврдиме нарачката и доставата. Плаќате при достава.',
-        'SKLOPI',
-      ]
-    : [
-        `Hi ${order.customerName},`,
-        `We received your order ${order.ref}.`,
-        lines(order, 'en').join('\n'),
-        totalLine(order, 'en'),
-        successNote || "We'll message you on Viber to confirm the order and delivery. You pay on delivery.",
-        'SKLOPI',
-      ]
-  await payload.sendEmail({
-    to: order.email,
-    subject: mk ? `Вашата нарачка ${order.ref} · SKLOPI` : `Your order ${order.ref} · SKLOPI`,
     text: body.join('\n\n'),
     html: html(body),
   })

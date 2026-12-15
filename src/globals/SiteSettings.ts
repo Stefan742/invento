@@ -57,7 +57,7 @@ export const SiteSettings: GlobalConfig = {
                   admin: {
                     width: '50%',
                     description:
-                      'Delivery fee in MKD. Leave EMPTY until decided. / Цена за достава. ПРАЗНО додека не се одлучи.',
+                      'Delivery price in MKD, added to every order. Leave EMPTY until you know it: customers then see the box price “+ delivery”, and you can type the price into each order. 0 = free. / Цена за достава за секоја нарачка. ПРАЗНО додека не ја знаете: купувачот гледа „+ достава“. 0 = бесплатна.',
                   },
                 },
               ],
@@ -66,7 +66,10 @@ export const SiteSettings: GlobalConfig = {
               name: 'shippingNote',
               type: 'text',
               localized: true,
-              admin: { description: 'e.g. "Delivery cost confirmed on Viber".' },
+              admin: {
+                description:
+                  'Optional. Shown under the total while the delivery price is empty. Empty = a standard sentence. / Опционално: под вкупниот износ додека нема цена за достава.',
+              },
             },
             {
               name: 'orderSuccessNote',
@@ -74,7 +77,7 @@ export const SiteSettings: GlobalConfig = {
               localized: true,
               admin: {
                 description:
-                  'What happens next, shown after an order is sent. Your words. / Што следува после нарачката.',
+                  'Optional extra text on the “order sent” page. The page already says you will write when you accept the order. / Опционален дополнителен текст по нарачката.',
               },
             },
             {
@@ -82,7 +85,7 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: 'Order messages / Пораки за нарачката',
               admin: {
-                description: `What "Send on Viber" in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: ${PLACEHOLDERS}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: ${PLACEHOLDERS}.`,
+                description: `What the send button in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: ${PLACEHOLDERS}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: ${PLACEHOLDERS}.`,
               },
               fields: MESSAGE_STAGES.map((stage) => ({
                 name: stage,

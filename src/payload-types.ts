@@ -195,7 +195,7 @@ export interface Kit {
   galleryAutoplay?: boolean | null;
   galleryInterval?: number | null;
   /**
-   * Price in MKD (денари). Leave EMPTY if not decided: the site then shows "price coming soon". / Цена во денари. Оставете ПРАЗНО ако не е одлучено.
+   * Price in MKD (денари). Leave EMPTY if not decided: the kit then shows as “Coming soon” and cannot be ordered. / Цена во денари. Без цена кутијата се прикажува како „Наскоро“ и не може да се порача.
    */
   priceMKD?: number | null;
   /**
@@ -203,7 +203,7 @@ export interface Kit {
    */
   comingSoon?: boolean | null;
   /**
-   * Shows a countdown on the card. At that moment the kit can be ordered BY ITSELF; if you are late, move the date. Empty = "Coming soon" without a countdown. / Прикажува одбројување. Во тој момент кутијата САМА се отвора за нарачка; ако доцните, поместете го датумот. Празно = без одбројување.
+   * Shows a countdown on the card. At that moment the kit can be ordered BY ITSELF (it needs a price); if you are late, move the date. Empty = "Coming soon" without a countdown. / Прикажува одбројување. Во тој момент кутијата САМА се отвора за нарачка (мора да има цена); ако доцните, поместете го датумот. Празно = без одбројување.
    */
   releaseDate?: string | null;
   /**
@@ -356,7 +356,7 @@ export interface Media {
   };
 }
 /**
- * Order requests from the website. Confirm each on Viber, then move the status along: new → confirmed → in production → shipped → delivered (or cancelled). / Нарачки од страницата. Потврдете ја секоја на Viber.
+ * New orders wait for you to accept them: set the status to Accepted, save, and send the message. The customer was told you will write. Then: in production → shipped → delivered (or cancelled). / Новите нарачки чекаат да ги прифатите: одберете „Прифатена“, зачувајте и пратете ја пораката.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
@@ -373,8 +373,9 @@ export interface Order {
   status: 'new' | 'confirmed' | 'in_production' | 'shipped' | 'delivered' | 'cancelled';
   customerName: string;
   phone: string;
+  preferredContact?: ('viber' | 'instagram' | 'phone' | 'email') | null;
+  instagram?: string | null;
   email?: string | null;
-  preferredContact?: ('viber' | 'phone' | 'email') | null;
   city: string;
   address: string;
   notes?: string | null;
@@ -394,7 +395,7 @@ export interface Order {
    */
   subtotal?: number | null;
   /**
-   * Empty when not set in settings.
+   * Comes from Site settings. Empty there? Type it here for this order: the total and the message include it. / Од Site settings. Ако е празно, внесете ја тука за оваа нарачка.
    */
   shippingFee?: number | null;
   total?: number | null;
@@ -854,8 +855,9 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   customerName?: T;
   phone?: T;
-  email?: T;
   preferredContact?: T;
+  instagram?: T;
+  email?: T;
   city?: T;
   address?: T;
   notes?: T;
@@ -1220,19 +1222,19 @@ export interface SiteSetting {
    */
   maxQuantityPerLine?: number | null;
   /**
-   * Delivery fee in MKD. Leave EMPTY until decided. / Цена за достава. ПРАЗНО додека не се одлучи.
+   * Delivery price in MKD, added to every order. Leave EMPTY until you know it: customers then see the box price “+ delivery”, and you can type the price into each order. 0 = free. / Цена за достава за секоја нарачка. ПРАЗНО додека не ја знаете: купувачот гледа „+ достава“. 0 = бесплатна.
    */
   shippingFlatFee?: number | null;
   /**
-   * e.g. "Delivery cost confirmed on Viber".
+   * Optional. Shown under the total while the delivery price is empty. Empty = a standard sentence. / Опционално: под вкупниот износ додека нема цена за достава.
    */
   shippingNote?: string | null;
   /**
-   * What happens next, shown after an order is sent. Your words. / Што следува после нарачката.
+   * Optional extra text on the “order sent” page. The page already says you will write when you accept the order. / Опционален дополнителен текст по нарачката.
    */
   orderSuccessNote?: string | null;
   /**
-   * What "Send on Viber" in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: {name} {ref} {items} {total} {address}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: {name} {ref} {items} {total} {address}.
+   * What the send button in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: {name} {ref} {items} {total} {address}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: {name} {ref} {items} {total} {address}.
    */
   orderMessages?: {
     confirmed?: string | null;

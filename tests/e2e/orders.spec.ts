@@ -16,7 +16,7 @@ let jwt = ''
 const auth = () => ({ Authorization: `JWT ${jwt}` })
 const kits: Record<string, number> = {}
 
-async function createKit(request: APIRequestContext, slug: string, data: Record<string, unknown>) {
+async function createKit(request: APIRequestContext, slug: string, data: Record<string, unknown>, onlyMacedonian = false) {
   const existing = await request.get(`/api/kits?where[slug][equals]=${slug}&draft=true`, { headers: auth() })
   for (const d of (await existing.json()).docs ?? []) await request.delete(`/api/kits/${d.id}`, { headers: auth() })
   const res = await request.post('/api/kits?locale=mk', {
@@ -25,7 +25,7 @@ async function createKit(request: APIRequestContext, slug: string, data: Record<
   })
   expect(res.ok(), await res.text()).toBeTruthy()
   const id = (await res.json()).doc.id as number
-  await request.patch(`/api/kits/${id}?locale=en`, { headers: auth(), data: { title: `E2E ${slug} EN`, _status: 'published' } })
+  if (!onlyMacedonian) await request.patch(`/api/kits/${id}?locale=en`, { headers: auth(), data: { title: `E2E ${slug} EN`, _status: 'published' } })
   kits[slug] = id
   return id
 }
@@ -46,7 +46,6 @@ async function formToken(request: APIRequestContext, path = '/mk/order') {
 const customer = {
   customerName: 'E2E Тест',
   phone: '070 123 456',
-  email: '',
   city: 'Скопје',
   address: 'E2E улица 1',
   notes: '',
@@ -68,8 +67,8 @@ test.beforeAll(async ({ request }) => {
   jwt = (await res.json()).token
   await setOrdersOpen(request, true)
   await createKit(request, 'e2e-free', { priceMKD: 1200 }) // no stock tracking
-  await createKit(request, 'e2e-last-one', { stockTotal: 5, stockRemaining: 1 })
-  await createKit(request, 'e2e-sold-out', { stockTotal: 5, stockRemaining: 0 })
+  await createKit(request, 'e2e-last-one', { priceMKD: 800, stockTotal: 5, stockRemaining: 1 })
+  await createKit(request, 'e2e-sold-out', { priceMKD: 800, stockTotal: 5, stockRemaining: 0 })
 })
 
 test.afterAll(async ({ request }) => {
@@ -94,9 +93,18 @@ for (const locale of ['mk', 'en'] as const) {
     const L = locale === 'mk'
     const phone = fakePhone()
     await page.getByLabel(L ? 'Име и презиме' : 'Full name').fill(`E2E ${locale}`)
-    await page.getByLabel(L ? 'Телефон (Viber)' : 'Phone (Viber)').fill(phone)
+    await page.getByLabel(L ? 'Телефон' : 'Phone').fill(phone)
     await page.getByLabel(L ? /^Град/ : /^City/).fill('Скопје')
     await page.getByLabel(L ? 'Адреса за достава' : 'Delivery address').fill('E2E 1')
+    // Step 2 gets its tick; step 3 is Viber by default, and the English customer picks Instagram.
+    await expect(page.locator('[data-step-done]')).toHaveCount(3)
+    await expect(page.locator('[data-step-done]').nth(1)).toHaveAttribute('data-step-done', 'true')
+    if (!L) {
+      await page.getByText('Instagram', { exact: true }).first().click()
+      await expect(page.locator('[data-step-done]').nth(2)).toHaveAttribute('data-step-done', 'false')
+      await page.getByLabel('Your Instagram username').fill('@E2E.Parent')
+    }
+    await expect(page.locator('[data-step-done="true"]')).toHaveCount(3)
     await page.getByRole('checkbox').check()
     await wait(3200) // the server rejects forms submitted faster than a person could
     await page.getByRole('button', { name: L ? 'Испрати нарачка' : 'Send order' }).click()
@@ -104,7 +112,13 @@ for (const locale of ['mk', 'en'] as const) {
     await expect(page).toHaveURL(new RegExp(`/${locale}/order/[A-Za-z0-9_-]{20,}$`))
     const ref = await page.locator('[data-order-ref]').innerText()
     expect(ref).toMatch(/^SKL-\d{4,}$/)
+    await expect(page.locator('[data-order-lead]')).toHaveText(
+      L
+        ? 'Ќе ви пишеме на Viber кога ќе ја прифатиме. Не мора ништо друго да правите.'
+        : "We'll write to you on Instagram when we accept it. There's nothing else you need to do.",
+    )
     // No personal data on the success page.
+    await expect(page.locator('main')).not.toContainText(/e2e\.parent/i)
     await expect(page.locator('main')).not.toContainText(phone)
     await expect(page.locator('main')).not.toContainText('E2E 1')
     // Cart is cleared.
@@ -117,6 +131,16 @@ for (const locale of ['mk', 'en'] as const) {
     expect(doc.items[0].priceSnapshot).toBe(1200)
     expect(doc.subtotal).toBe(2400)
     expect(doc.phone).toBe(e164(phone))
+    expect(doc.preferredContact).toBe(L ? 'viber' : 'instagram')
+    expect(doc.instagram ?? null).toBe(L ? null : 'e2e.parent')
+
+    // The owner learns the delivery price later, types it into the order and accepts it.
+    const patch = async (data: object) =>
+      (await (await request.patch(`/api/orders/${doc.id}?depth=0`, { headers: auth(), data })).json()).doc
+    expect((await patch({ shippingFee: 150, status: 'confirmed' })).total).toBe(2550)
+    expect((await patch({ shippingFee: null })).total).toBeNull()
+    await page.reload()
+    await expect(page.locator('[data-order-lead]')).toHaveText(L ? 'Нарачката е прифатена и ја подготвуваме.' : "Your order is accepted and we're preparing it.")
   })
 }
 
@@ -130,6 +154,33 @@ test('sold-out kit cannot be added or ordered', async ({ page, request }) => {
   const res = await postOrder(request, { formToken: token, items: [{ kitId: kits['e2e-sold-out'], quantity: 1 }] })
   expect(res.status()).toBe(409)
   expect(await res.json()).toMatchObject({ code: 'stock', kits: ['E2E e2e-sold-out'] })
+})
+
+test('a kit named only in Macedonian can be ordered in English, and cancelled', async ({ request }) => {
+  const token = await formToken(request)
+  const id = await createKit(request, 'e2e-mk-only', { priceMKD: 700, stockTotal: 5, stockRemaining: 5 }, true)
+  await wait(3200)
+  const res = await postOrder(request, { formToken: token, locale: 'en', items: [{ kitId: id, quantity: 2 }] })
+  expect(res.status(), await res.text()).toBe(201)
+  const stock = async () => (await (await request.get(`/api/kits/${id}?depth=0`, { headers: auth() })).json()).stockRemaining
+  expect(await stock()).toBe(3)
+  const { ref } = await res.json()
+  const order = (await (await request.get(`/api/orders?where[ref][equals]=${ref}&depth=0`, { headers: auth() })).json()).docs[0]
+  expect(order.items[0].titleSnapshot).toBe('E2E e2e-mk-only')
+  const cancelled = await request.patch(`/api/orders/${order.id}?locale=en`, { headers: auth(), data: { status: 'cancelled' } })
+  expect(cancelled.ok(), await cancelled.text()).toBeTruthy()
+  expect(await stock()).toBe(5)
+})
+
+test('a kit without a price shows as coming soon and cannot be ordered', async ({ page, request }) => {
+  const token = await formToken(request)
+  const id = await createKit(request, 'e2e-no-price', {})
+  await page.goto('/mk/kits')
+  await expect(page.locator('article', { has: page.getByRole('link', { name: 'E2E e2e-no-price' }) })).toHaveAttribute('data-kit-state', 'coming_soon')
+  await wait(3200)
+  const res = await postOrder(request, { formToken: token, items: [{ kitId: id, quantity: 1 }] })
+  expect(res.status()).toBe(409)
+  expect((await res.json()).code).toBe('unavailable')
 })
 
 test('a coming-soon kit shows a countdown and opens by itself at its release date', async ({ page, request }) => {
@@ -267,7 +318,7 @@ test('order and success pages pass axe (WCAG 2.2 AA, no serious issues)', async 
   await expect(page).toHaveURL(/\/mk\/order$/)
   expect(await scan(), 'order page').toEqual([])
   await page.getByLabel('Име и презиме').fill('E2E axe')
-  await page.getByLabel('Телефон (Viber)').fill(fakePhone())
+  await page.getByLabel('Телефон').fill(fakePhone())
   await page.getByLabel(/^Град/).fill('Скопје')
   await page.getByLabel('Адреса за достава').fill('E2E 1')
   await page.getByRole('checkbox').check()

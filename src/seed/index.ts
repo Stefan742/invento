@@ -214,11 +214,11 @@ const FAQS: { category: 'orders' | 'delivery' | 'kits' | 'safety'; mk: [string, 
     category: 'orders',
     mk: [
       'Како да порачам?',
-      'Додајте кутија во кошничката и испратете ја кратката форма. Ќе ви пишеме на Viber за да ја потврдиме нарачката и деталите за достава.',
+      'Додајте кутија во кошничката и испратете ја кратката форма. Ќе ви пишеме на Viber или Instagram кога ќе ја прифатиме нарачката.',
     ],
     en: [
       'How do I order?',
-      'Add a box to your cart and send the short form. We will message you on Viber to confirm the order and the delivery details.',
+      "Add a box to your cart and send the short form. We'll write to you on Viber or Instagram once we accept the order.",
     ],
   },
   {
@@ -228,8 +228,8 @@ const FAQS: { category: 'orders' | 'delivery' | 'kits' | 'safety'; mk: [string, 
   },
   {
     category: 'delivery',
-    mk: ['Колку чини доставата?', 'Цената на доставата ја потврдуваме на Viber кога ја потврдуваме нарачката.'],
-    en: ['How much is delivery?', 'We confirm the delivery cost on Viber when we confirm your order.'],
+    mk: ['Колку чини доставата?', 'Ако цената на доставата не е прикажана во кошничката, ќе ви ја напишеме кога ќе ја прифатиме нарачката, пред да ја пратиме.'],
+    en: ['How much is delivery?', "If the delivery price isn't shown in the cart, we'll write it to you when we accept the order, before we ship it."],
   },
   {
     category: 'kits',
@@ -470,7 +470,7 @@ async function seedPages(payload: Payload) {
 
 async function seedGlobals(payload: Payload) {
   const settings = await payload.findGlobal({ slug: 'site-settings' })
-  if (!settings.orderSuccessNote) {
+  if (!settings.orderMessages?.confirmed) {
     await payload.updateGlobal({
       slug: 'site-settings',
       locale: 'mk',
@@ -480,8 +480,6 @@ async function seedGlobals(payload: Payload) {
         ordersClosedMessage: 'Моментално не примаме нарачки. Пробајте повторно наскоро.',
         maxQuantityPerLine: 5,
         shippingFlatFee: null,
-        shippingNote: 'Цената на доставата ја потврдуваме на Viber.',
-        orderSuccessNote: 'Нарачката е примена. Ќе ви пишеме на Viber кога ќе ја подготвиме и кога ќе тргне. Плаќате при достава.',
         orderMessages: DEFAULT_ORDER_MESSAGES.mk,
         siteName: 'SKLOPI',
         siteDescription: 'Дрвени комплети за градење за љубопитни умови од 6 до 12 години.',
@@ -493,8 +491,6 @@ async function seedGlobals(payload: Payload) {
       context: ctx,
       data: {
         ordersClosedMessage: "We're not taking orders right now. Please check back soon.",
-        shippingNote: 'We confirm the delivery cost on Viber.',
-        orderSuccessNote: "Your order is in. We'll message you on Viber when it's ready and on its way. You pay on delivery.",
         orderMessages: DEFAULT_ORDER_MESSAGES.en,
         siteDescription: 'Wooden build-it-yourself kits for curious minds aged 6 to 12.',
       },
@@ -506,13 +502,13 @@ async function seedGlobals(payload: Payload) {
     const mkSteps = [
       ['Избери кутија', 'Одбери ја градбата што ти се допаѓа.'],
       ['Испрати нарачка', 'Пополни кратка форма, без онлајн плаќање.'],
-      ['Потврда на Viber', 'Ќе ти пишеме за детали и испорака.'],
+      ['Ти пишуваме', 'На Viber или Instagram, штом ја прифатиме нарачката.'],
       ['Гради!', 'Плаќаш при достава. Отвори ја кутијата и започни.'],
     ]
     const enSteps = [
       ['Pick a box', 'Choose the build you like.'],
       ['Send your order', 'Fill in a short form, no online payment.'],
-      ['We confirm on Viber', "We'll message you the details and delivery."],
+      ['We write to you', 'On Viber or Instagram, once we accept your order.'],
       ['Build it!', 'You pay on delivery. Open the box and start.'],
     ]
     const created = await payload.updateGlobal({

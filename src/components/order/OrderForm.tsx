@@ -3,11 +3,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import Script from 'next/script'
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 
 import { Link, useRouter } from '@/i18n/navigation'
-import { customerSchema, LIMITS } from '@/lib/order'
+import { CONTACT_CHANNELS, customerSchema, LIMITS, normalisePhone, type ContactChannel } from '@/lib/order'
 
 import { CartLines, CartTotals } from '../cart/CartDrawer'
 import { useResolvedLines } from '../cart/CartUI'
@@ -17,11 +17,11 @@ import { useCart } from '../cart/store'
 type FormValues = {
   customerName: string
   phone: string
-  email: string
   city: string
   address: string
   notes: string
-  preferredContact: 'viber' | 'phone' | 'email'
+  preferredContact: ContactChannel
+  instagram: string
   privacyConsent: boolean
 }
 
@@ -36,6 +36,29 @@ declare global {
 const input =
   'border-navy bg-white text-navy w-full rounded-xl border-[3px] px-4 py-3 text-base outline-none focus-visible:shadow-[0_0_0_4px_var(--color-orange)]'
 
+/** One numbered step. The number turns into a tick once the step is filled in. */
+function Step({ n, title, done, doneLabel, children }: { n: number; title: string; done: boolean; doneLabel: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={`order-step-${n}`} data-step-done={done} className="border-navy rounded-2xl border-[3px] bg-white p-5 sm:p-6">
+      <h2 id={`order-step-${n}`} className="display mb-4 flex items-center gap-3 text-3xl sm:text-4xl">
+        <span
+          aria-hidden="true"
+          className={`border-navy grid h-11 w-11 shrink-0 place-items-center rounded-full border-[3px] text-2xl leading-none ${done ? 'bg-teal' : 'bg-yellow'}`}
+        >
+          {done ? '✓' : n}
+        </span>
+        <span>
+          <span className="sr-only">{n}. </span>
+          {title}
+          {done ? <span className="sr-only"> ({doneLabel})</span> : null}
+        </span>
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+/** Three steps on one page: the box and its price, where to send it, where to write to the customer. */
 export function OrderForm({
   formToken,
   locale,
@@ -46,7 +69,6 @@ export function OrderForm({
   turnstileSiteKey: string | null
 }) {
   const t = useTranslations('order')
-  const tc = useTranslations('common')
   const tcart = useTranslations('cart')
   const router = useRouter()
   const { hydrated } = useCartContext()
@@ -63,13 +85,20 @@ export function OrderForm({
     register,
     handleSubmit,
     setError,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     // Same schema as the server (src/lib/order.ts), minus the cart lines and anti-spam fields.
     resolver: zodResolver(customerSchema()) as never,
-    defaultValues: { preferredContact: 'viber', privacyConsent: false, email: '', notes: '' },
+    defaultValues: { customerName: '', phone: '', city: '', address: '', notes: '', preferredContact: 'viber', instagram: '', privacyConsent: false },
     mode: 'onTouched',
   })
+
+  const values = useWatch({ control })
+  const problems = customerSchema().safeParse(values).error?.issues.map((i) => i.path[0]) ?? []
+  const filled = (...names: (keyof FormValues)[]) => names.every((n) => !problems.includes(n))
+  const viber = values.preferredContact !== 'instagram'
+  const phone = normalisePhone(values.phone ?? '') ? (values.phone ?? '').trim() : null
 
   useEffect(() => {
     if (serverError) errorRef.current?.focus()
@@ -177,32 +206,64 @@ export function OrderForm({
     )
   }
 
-  return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_26rem]">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="order-2 space-y-5 lg:order-1" aria-labelledby="order-details-title">
-        <h2 id="order-details-title" className="display text-4xl">
-          {t('yourDetails')}
-        </h2>
-        {field('customerName', t('fields.customerName'), { autoComplete: 'name', max: LIMITS.name, required: true })}
-        {field('phone', t('fields.phone'), { type: 'tel', autoComplete: 'tel', hint: t('hints.phone'), max: LIMITS.phone, required: true })}
-        {field('email', t('fields.email'), { type: 'email', autoComplete: 'email', max: LIMITS.email })}
-        <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
-          {field('city', t('fields.city'), { autoComplete: 'address-level2', max: LIMITS.city, required: true })}
-          {field('address', t('fields.address'), { autoComplete: 'street-address', max: LIMITS.address, required: true })}
-        </div>
-        {field('notes', t('fields.notes'), { textarea: true, max: LIMITS.notes })}
+  const step = (n: number, key: 'box' | 'address' | 'contact', done: boolean) => ({ n, title: t(`steps.${key}`), done, doneLabel: t('stepDone') })
 
-        <fieldset>
-          <legend className="mb-2 font-bold">{t('fields.preferredContact')}</legend>
-          <div className="flex flex-wrap gap-3">
-            {(['viber', 'phone', 'email'] as const).map((v) => (
-              <label key={v} className="border-navy has-[:checked]:bg-yellow flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-[3px] px-4 font-semibold">
-                <input type="radio" value={v} {...register('preferredContact')} className="accent-[#0D1B2A]" />
-                {t(`contact.${v}`)}
-              </label>
-            ))}
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative space-y-6" aria-label={t('title')}>
+        <Step {...step(1, 'box', hydrated && orderable.length > 0 && !blocked)}>
+          {hydrated ? (
+            <>
+              <CartLines />
+              <div className="border-navy/30 mt-2 border-t-2 pt-4">
+                <CartTotals />
+              </div>
+            </>
+          ) : null}
+        </Step>
+
+        <Step {...step(2, 'address', filled('customerName', 'phone', 'city', 'address'))}>
+          <div className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {field('customerName', t('fields.customerName'), { autoComplete: 'name', max: LIMITS.name, required: true })}
+              {field('phone', t('fields.phone'), { type: 'tel', autoComplete: 'tel', hint: t('hints.phone'), max: LIMITS.phone, required: true })}
+            </div>
+            <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
+              {field('city', t('fields.city'), { autoComplete: 'address-level2', max: LIMITS.city, required: true })}
+              {field('address', t('fields.address'), { autoComplete: 'street-address', max: LIMITS.address, required: true })}
+            </div>
+            {field('notes', t('fields.notes'), { textarea: true, max: LIMITS.notes })}
           </div>
-        </fieldset>
+        </Step>
+
+        <Step {...step(3, 'contact', viber ? filled('phone') : filled('instagram'))}>
+          <fieldset aria-describedby="order-contact-lead">
+            <legend className="sr-only">{t('steps.contact')}</legend>
+            <p id="order-contact-lead" className="mb-4">
+              {t('contactLead')}
+            </p>
+            <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+              {CONTACT_CHANNELS.map((v) => (
+                <label
+                  key={v}
+                  className="border-navy has-checked:bg-yellow flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border-[3px] px-4 text-lg font-bold has-focus-visible:shadow-[0_0_0_4px_var(--color-orange)]"
+                >
+                  <input type="radio" value={v} {...register('preferredContact')} className="accent-navy h-5 w-5" />
+                  {t(`contact.${v}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-4">
+            {viber ? (
+              <p className="font-semibold">{phone ? t('viberNumber', { phone }) : t('viberNumberEmpty')}</p>
+            ) : (
+              <div className="sm:max-w-md">
+                {field('instagram', t('fields.instagram'), { hint: t('hints.instagram'), max: LIMITS.instagram, required: true, autoComplete: 'off' })}
+              </div>
+            )}
+          </div>
+        </Step>
 
         {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
         <div aria-hidden="true" className="absolute left-[-10000px] h-px w-px overflow-hidden">
@@ -259,20 +320,22 @@ export function OrderForm({
         >
           {submitting ? t('submitting') : t('submit')}
         </button>
-        <p className="font-semibold">{tc('payOnDelivery')}</p>
       </form>
 
-      <aside className="order-1 lg:order-2" aria-labelledby="order-summary-title">
-        <div className="bg-yellow border-navy rounded-2xl border-[3px] p-5 shadow-[6px_6px_0_0_var(--color-navy)] lg:sticky lg:top-24">
-          <h2 id="order-summary-title" className="display text-4xl">
-            {t('summary')}
-          </h2>
-          {hydrated ? <CartLines /> : null}
-          <div className="mt-2">
-            <CartTotals />
-          </div>
-          <p className="mt-4 rounded-xl bg-white/60 p-3 text-center font-bold">{t('payOnDelivery')}</p>
-        </div>
+      <aside aria-labelledby="order-next-title" className="bg-navy text-paper rounded-2xl p-6 lg:sticky lg:top-24">
+        <h2 id="order-next-title" className="display text-yellow text-3xl">
+          {t('nextTitle')}
+        </h2>
+        <ol className="mt-4 space-y-3">
+          {(t.raw('next') as string[]).map((text, i) => (
+            <li key={text} className="flex items-start gap-3 font-semibold">
+              <span aria-hidden="true" className="bg-orange text-navy grid h-8 w-8 shrink-0 place-items-center rounded-full font-black">
+                {i + 1}
+              </span>
+              <span className="pt-1">{text}</span>
+            </li>
+          ))}
+        </ol>
       </aside>
     </div>
   )

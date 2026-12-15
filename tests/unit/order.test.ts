@@ -6,9 +6,9 @@ import {
   computeTotals,
   formatOrderRef,
   mergeLines,
+  normaliseInstagram,
   normalisePhone,
   orderSchema,
-  orderSummaryText,
   restoreQuantities,
 } from '@/lib/order'
 
@@ -41,17 +41,10 @@ describe('order schema', () => {
     expect(short.error?.issues[0].message).toBe('tooShort')
   })
 
-  it('needs an email address when "contact me by email" is chosen', () => {
-    const r = orderSchema().safeParse({ ...valid, preferredContact: 'email', email: '' })
-    expect(r.error?.issues.map((i) => [i.path[0], i.message])).toEqual([['email', 'emailNeeded']])
-    expect(orderSchema().safeParse({ ...valid, preferredContact: 'email', email: 'a@b.mk' }).success).toBe(true)
-  })
-
-  it('rejects bad phone and email', () => {
+  it('rejects a bad phone', () => {
     const r = orderSchema().safeParse({ ...valid, phone: 'call me', email: 'nope' })
     const codes = (r.error?.issues ?? []).map((i) => i.message)
     expect(codes).toContain('phone')
-    expect(codes).toContain('email')
   })
 
   it('enforces max quantity per line and an empty cart', () => {
@@ -139,10 +132,26 @@ describe('stock', () => {
   })
 })
 
-describe('summary text', () => {
-  it('contains the ref and lines, no personal data', () => {
-    const s = orderSummaryText('SKL-0007', [{ title: 'Мини катапулта', quantity: 2 }], { order: 'Нарачка' })
-    expect(s).toBe('Нарачка SKL-0007\n• Мини катапулта × 2')
+describe('where to write to the customer', () => {
+  it('is Viber or Instagram, nothing else', () => {
+    expect(orderSchema().safeParse({ ...valid, preferredContact: 'viber' }).success).toBe(true)
+    for (const preferredContact of ['phone', 'email']) expect(orderSchema().safeParse({ ...valid, preferredContact }).success).toBe(false)
+  })
+  it('Instagram needs a real username', () => {
+    const codes = (instagram: string) => orderSchema().safeParse({ ...valid, preferredContact: 'instagram', instagram }).error?.issues.map((x) => [x.path[0], x.message])
+    expect(codes('@ana.petrova')).toBeUndefined()
+    expect(codes('')).toEqual([['instagram', 'instagram']])
+    // Also while other fields are still wrong.
+    const r = orderSchema().safeParse({ ...valid, privacyConsent: false, preferredContact: 'instagram', instagram: '' })
+    expect(r.error?.issues.map((x) => x.path[0]).sort()).toEqual(['instagram', 'privacyConsent'])
+    expect(orderSchema().safeParse(null).success).toBe(false)
+    expect(orderSchema().safeParse({ ...valid, preferredContact: 'instagram', instagram: 5 }).success).toBe(false)
+    expect(codes('ана петрова')).toEqual([['instagram', 'instagram']])
+  })
+  it('reads the username from what people paste', () => {
+    for (const raw of ['ana.petrova', '@Ana.Petrova', ' https://www.instagram.com/ana.petrova/?hl=mk ', 'instagram.com/ana.petrova'])
+      expect(normaliseInstagram(raw)).toBe('ana.petrova')
+    for (const raw of ['', null, 'a b', 'javascript:alert(1)', 'x'.repeat(31)]) expect(normaliseInstagram(raw)).toBeNull()
   })
 })
 

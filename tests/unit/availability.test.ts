@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest'
 
-import { countdownTarget, getAvailability, getStockBar, isOrderable, splitDuration } from '@/lib/availability'
+import * as lib from '@/lib/availability'
+import { getStockBar, splitDuration, type StockInfo } from '@/lib/availability'
+
+// Every kit here has a price unless the test is about not having one.
+const priced = (k: StockInfo): StockInfo => ({ priceMKD: 1000, ...k })
+const getAvailability = (k: StockInfo, now?: number) => lib.getAvailability(priced(k), now)
+const countdownTarget = (k: StockInfo, now?: number) => lib.countdownTarget(priced(k), now)
+const isOrderable = (k: StockInfo, open: boolean) => lib.isOrderable(priced(k), open)
 
 describe('getAvailability', () => {
   it('is coming_soon when flagged, whatever the stock', () => {
     expect(getAvailability({ comingSoon: true, stockTotal: 10, stockRemaining: 5 })).toBe('coming_soon')
     expect(getAvailability({ comingSoon: true, stockTotal: 10, stockRemaining: 0 })).toBe('coming_soon')
+  })
+
+  it('is coming_soon without a price, also after the release date', () => {
+    expect(lib.getAvailability({})).toBe('coming_soon')
+    expect(lib.getAvailability({ priceMKD: null, stockTotal: 5, stockRemaining: 5 })).toBe('coming_soon')
+    expect(lib.getAvailability({ priceMKD: null, comingSoon: true, releaseDate: '2020-01-01T00:00:00.000Z' })).toBe('coming_soon')
+    expect(lib.getAvailability({ priceMKD: 0 })).toBe('available')
   })
 
   it('is sold_out when stock is tracked and nothing remains', () => {

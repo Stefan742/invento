@@ -1,22 +1,24 @@
 /**
  * Messages to the customer about their order (sent by the owner on Viber from the admin).
  * The wording lives in Admin → Site settings → Order messages, per stage and language; these are
- * the starting texts. They inform, they never ask: the order is final once placed.
+ * the starting texts. The customer sends an order, the owner accepts it and writes; the customer never has to confirm.
  * Client-safe: no server imports.
  */
+
+import { formatPrice } from './format'
 
 export type Locale = 'mk' | 'en'
 export const MESSAGE_STAGES = ['confirmed', 'in_production', 'shipped', 'delivered'] as const
 export type MessageStage = (typeof MESSAGE_STAGES)[number]
 
 export const STAGE_LABELS: Record<MessageStage, string> = {
-  confirmed: 'Confirmed / Потврдена',
+  confirmed: 'Accepted / Прифатена',
   in_production: 'In production / Во изработка',
   shipped: 'Shipped / Испратена',
   delivered: 'Delivered / Доставена',
 }
 
-/** Which message fits an order's status (a new order gets the confirmation). */
+/** Which message fits an order's status (a new order gets the "accepted" one). */
 export function stageForStatus(status: string | null | undefined): MessageStage | null {
   if (status === 'new' || status === 'confirmed') return 'confirmed'
   if (status === 'in_production' || status === 'shipped' || status === 'delivered') return status
@@ -28,15 +30,15 @@ export const PLACEHOLDERS = '{name} {ref} {items} {total} {address}'
 /** Starting texts. No delivery times or other promises: the owner adds those in their own words. */
 export const DEFAULT_ORDER_MESSAGES: Record<Locale, Record<MessageStage, string>> = {
   mk: {
-    confirmed: 'Здраво {name}! Вашата нарачка {ref} е примена и ја подготвуваме:\n{items}\nПлаќате {total} при достава. Ви благодариме!',
+    confirmed: 'Здраво {name}! Вашата нарачка {ref} е прифатена и ја подготвуваме:\n{items}\nПлаќате при достава: {total}. Ви благодариме!',
     in_production: 'Здраво {name}! Вашата нарачка {ref} е во изработка. Ќе ви пишеме кога ќе ја испратиме.',
-    shipped: 'Здраво {name}! Вашата пратка {ref} е на пат до {address}. Плаќате {total} при достава.',
+    shipped: 'Здраво {name}! Вашата пратка {ref} е на пат до {address}. Плаќате при достава: {total}.',
     delivered: 'Ви благодариме за нарачката {ref}, {name}! Уживајте во градењето.',
   },
   en: {
-    confirmed: "Hi {name}! Your order {ref} is in and we're preparing it:\n{items}\nYou pay {total} on delivery. Thank you!",
+    confirmed: "Hi {name}! Your order {ref} is accepted and we're preparing it:\n{items}\nYou pay on delivery: {total}. Thank you!",
     in_production: "Hi {name}! Your order {ref} is being made. We'll message you when it ships.",
-    shipped: 'Hi {name}! Your parcel {ref} is on its way to {address}. You pay {total} on delivery.',
+    shipped: 'Hi {name}! Your parcel {ref} is on its way to {address}. You pay on delivery: {total}.',
     delivered: 'Thank you for your order {ref}, {name}! Enjoy building.',
   },
 }
@@ -46,6 +48,8 @@ export type MessageOrder = {
   customerName?: string | null
   city?: string | null
   address?: string | null
+  subtotal?: number | null
+  shippingFee?: number | null
   total?: number | null
   locale?: string | null
   items?: { titleSnapshot?: string | null; quantity?: number | null }[] | null
@@ -70,7 +74,23 @@ export function viberChatLink(phone: string | null | undefined): string | null {
 export const orderLocale = (o: { locale?: string | null }): Locale => (o.locale === 'en' ? 'en' : 'mk')
 
 const money = (n: number, locale: Locale) =>
-  `${new Intl.NumberFormat(locale === 'mk' ? 'mk-MK' : 'en-GB', { maximumFractionDigits: 0 }).format(n)} ${locale === 'mk' ? 'ден.' : 'MKD'}`
+  `${formatPrice(n, locale)} ${locale === 'mk' ? 'ден' : 'MKD'}`
+
+/**
+ * What the customer pays. Falls back to the parts, so a delivery price typed into the order counts
+ * before saving; without one it says "1.100 ден. + достава". Null only when a box has no price.
+ */
+export function amountToPay(o: MessageOrder, locale: Locale): string | null {
+  const fee = typeof o.shippingFee === 'number' ? o.shippingFee : null
+  if (typeof o.subtotal === 'number') {
+    return fee !== null ? money(o.subtotal + fee, locale) : `${money(o.subtotal, locale)} + ${locale === 'mk' ? 'достава' : 'delivery'}`
+  }
+  return typeof o.total === 'number' ? money(o.total, locale) : null
+}
+
+/** Opens the customer's Instagram profile, where "Message" starts the chat. */
+export const instagramProfile = (username: string | null | undefined) =>
+  username ? `https://www.instagram.com/${encodeURIComponent(username)}/` : null
 
 /** Fills a message template with the order's details. Unknown placeholders are left as they are. */
 export function renderOrderMessage(template: string, o: MessageOrder): string {
@@ -82,8 +102,7 @@ export function renderOrderMessage(template: string, o: MessageOrder): string {
       .filter((i) => i?.titleSnapshot)
       .map((i) => `• ${i.titleSnapshot} × ${i.quantity ?? 1}`)
       .join('\n'),
-    total:
-      typeof o.total === 'number' ? money(o.total, locale) : locale === 'mk' ? 'договорениот износ' : 'the agreed amount',
+    total: amountToPay(o, locale) ?? (locale === 'mk' ? 'договорениот износ' : 'the agreed amount'),
     address: [o.city, o.address].map((s) => (s ?? '').trim()).filter(Boolean).join(', '),
   }
   return template

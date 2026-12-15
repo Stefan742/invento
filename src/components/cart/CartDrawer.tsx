@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
 
 import { Link } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+import { formatPrice } from '@/lib/format'
 import { computeTotals } from '@/lib/totals'
 
 import { Stepper, useResolvedLines } from './CartUI'
@@ -14,7 +16,7 @@ import { useCart } from './store'
 export function useMoney() {
   const locale = useLocale()
   const tc = useTranslations('common')
-  return (n: number) => tc('priceMKD', { price: new Intl.NumberFormat(locale === 'mk' ? 'mk-MK' : 'en-GB').format(n) })
+  return (n: number) => tc('priceMKD', { price: formatPrice(n, locale as Locale) })
 }
 
 /** Totals block shared by the drawer and the order page. */
@@ -24,25 +26,32 @@ export function CartTotals() {
   const { rules } = useCartContext()
   const lines = useResolvedLines().filter((l) => l.orderable)
   const totals = computeTotals(lines.map((l) => ({ price: l.kit?.price, quantity: l.quantity })), rules.shippingFee)
+  if (totals.subtotal === null) return null // only when nothing in the cart can be ordered
+  const row = 'flex justify-between gap-4'
   return (
-    <dl className="space-y-1">
-      {totals.subtotal !== null ? (
-        <div className="flex justify-between gap-4">
-          <dt>{t('subtotal')}</dt>
-          <dd className="font-bold">{money(totals.subtotal)}</dd>
+    <>
+      <dl className="space-y-1">
+        {totals.shippingFee !== null ? (
+          <>
+            <div className={row}>
+              <dt>{t('subtotal')}</dt>
+              <dd className="font-bold">{money(totals.subtotal)}</dd>
+            </div>
+            <div className={row}>
+              <dt>{t('shipping')}</dt>
+              <dd className="font-bold">{money(totals.shippingFee)}</dd>
+            </div>
+          </>
+        ) : null}
+        <div className={`${row} text-lg ${totals.shippingFee !== null ? 'border-navy/30 border-t-2 pt-2' : ''}`}>
+          <dt className="font-bold">{t('total')}</dt>
+          <dd className="text-right font-black" data-cart-total>
+            {totals.total !== null ? money(totals.total) : t('plusDelivery', { total: money(totals.subtotal) })}
+          </dd>
         </div>
-      ) : null}
-      <div className="flex justify-between gap-4">
-        <dt>{t('shipping')}</dt>
-        <dd className="text-right font-bold">
-          {totals.shippingFee !== null ? money(totals.shippingFee) : rules.shippingNote || t('shippingOnViber')}
-        </dd>
-      </div>
-      <div className="border-navy/30 flex justify-between gap-4 border-t-2 pt-2 text-lg">
-        <dt className="font-bold">{t('total')}</dt>
-        <dd className="text-right font-black">{totals.total !== null ? money(totals.total) : t('totalOnViber')}</dd>
-      </div>
-    </dl>
+      </dl>
+      {totals.total === null ? <p className="mt-2 text-sm">{rules.shippingNote || t('deliveryLater')}</p> : null}
+    </>
   )
 }
 

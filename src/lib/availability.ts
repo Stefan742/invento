@@ -2,6 +2,8 @@ export type Availability = 'available' | 'sold_out' | 'coming_soon'
 
 export type StockInfo = {
   comingSoon?: boolean | null
+  /** Nobody orders without knowing the price: a kit without one counts as coming soon. */
+  priceMKD?: number | null
   /** Ordering opens by itself at this moment (only used while comingSoon is ticked). */
   releaseDate?: string | null
   nextDropDate?: string | null
@@ -14,11 +16,13 @@ const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFin
 /**
  * Derived availability (docs/03):
  * - `coming_soon` if comingSoon, until its release date (if one is set) has passed
+ * - `coming_soon` as long as there is no price
  * - `sold_out` if stockTotal is set and stockRemaining <= 0 (missing remaining counts as 0)
  * - otherwise `available` (kits without stockTotal are available with no stock bar)
  */
 export function getAvailability(kit: StockInfo, now: number = Date.now()): Availability {
   if (kit.comingSoon && !(kit.releaseDate && Date.parse(kit.releaseDate) <= now)) return 'coming_soon'
+  if (!isNum(kit.priceMKD)) return 'coming_soon'
   if (isNum(kit.stockTotal)) {
     const remaining = isNum(kit.stockRemaining) ? kit.stockRemaining : 0
     if (remaining <= 0) return 'sold_out'

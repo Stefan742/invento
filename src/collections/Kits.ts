@@ -123,7 +123,7 @@ export const Kits: CollectionConfig = {
               min: 0,
               admin: {
                 description:
-                  'Price in MKD (денари). Leave EMPTY if not decided: the site then shows "price coming soon". / Цена во денари. Оставете ПРАЗНО ако не е одлучено.',
+                  'Price in MKD (денари). Leave EMPTY if not decided: the kit then shows as “Coming soon” and cannot be ordered. / Цена во денари. Без цена кутијата се прикажува како „Наскоро“ и не може да се порача.',
               },
             },
             {
@@ -143,7 +143,7 @@ export const Kits: CollectionConfig = {
                 condition: (data) => Boolean(data?.comingSoon),
                 date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMM yyyy, HH:mm', timeFormat: 'HH:mm', timeIntervals: 30 },
                 description:
-                  'Shows a countdown on the card. At that moment the kit can be ordered BY ITSELF; if you are late, move the date. Empty = "Coming soon" without a countdown. / Прикажува одбројување. Во тој момент кутијата САМА се отвора за нарачка; ако доцните, поместете го датумот. Празно = без одбројување.',
+                  'Shows a countdown on the card. At that moment the kit can be ordered BY ITSELF (it needs a price); if you are late, move the date. Empty = "Coming soon" without a countdown. / Прикажува одбројување. Во тој момент кутијата САМА се отвора за нарачка (мора да има цена); ако доцните, поместете го датумот. Празно = без одбројување.',
               },
             },
             {

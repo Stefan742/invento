@@ -12,7 +12,7 @@ export const MAX_LINES = 20
 export const LIMITS = {
   name: 120,
   phone: 40,
-  email: 160,
+  instagram: 80,
   city: 80,
   address: 200,
   notes: 1000,
@@ -24,11 +24,10 @@ export type FieldError =
   | 'tooLong'
   | 'tooShort'
   | 'phone'
-  | 'email'
+  | 'instagram'
   | 'consent'
   | 'quantity'
   | 'cartEmpty'
-  | 'emailNeeded'
 
 /** Lenient phone check: anything libphonenumber considers a possible number (default region MK). */
 export function normalisePhone(raw: string): string | null {
@@ -45,11 +44,30 @@ const text = (max: number, min = 1) => {
   return (min > 1 ? base.min(min, { error: 'tooShort' }) : base).max(max, { error: 'tooLong' })
 }
 
-/** "Contact me by email" needs an email address. */
-function emailWhenChosen(v: { preferredContact?: string; email?: string }, ctx: z.RefinementCtx) {
-  if (v.preferredContact === 'email' && !v.email?.trim()) {
-    ctx.addIssue({ code: 'custom', path: ['email'], message: 'emailNeeded' })
-  }
+/** Where the owner writes to the customer about the order. No phone calls, no email. */
+export const CONTACT_CHANNELS = ['viber', 'instagram'] as const
+export type ContactChannel = (typeof CONTACT_CHANNELS)[number]
+
+/** Username from what people type or paste ("@ana", "instagram.com/ana/?hl=mk"), or null. */
+export function normaliseInstagram(raw: string | null | undefined): string | null {
+  const name = (raw ?? '')
+    .trim()
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '')
+    .replace(/[/?#].*$/, '')
+    .replace(/^@/, '')
+  return /^[a-z0-9._]{1,30}$/i.test(name) ? name.toLowerCase() : null
+}
+
+/**
+ * "Write to me on Instagram" needs a username. `when` makes Zod check this also while other fields
+ * are still wrong; otherwise the form would show step 3 as done until everything else is filled in.
+ */
+const hasContact = (v: { preferredContact?: unknown; instagram?: unknown }) =>
+  v.preferredContact !== 'instagram' || (typeof v.instagram === 'string' && normaliseInstagram(v.instagram) !== null)
+const contactRule = {
+  path: ['instagram'],
+  error: 'instagram',
+  when: ({ value }: { value: unknown }) => typeof value === 'object' && value !== null,
 }
 
 function orderObject(maxQuantityPerLine = 5) {
@@ -61,17 +79,11 @@ function orderObject(maxQuantityPerLine = 5) {
       .min(1, { error: 'required' })
       .max(LIMITS.phone, { error: 'tooLong' })
       .refine((v) => v === '' || normalisePhone(v) !== null, { error: 'phone' }),
-    email: z
-      .string()
-      .trim()
-      .max(LIMITS.email, { error: 'tooLong' })
-      .refine((v) => v === '' || z.email().safeParse(v).success, { error: 'email' })
-      .optional()
-      .default(''),
     city: text(LIMITS.city),
     address: text(LIMITS.address),
     notes: z.string().trim().max(LIMITS.notes, { error: 'tooLong' }).optional().default(''),
-    preferredContact: z.enum(['viber', 'phone', 'email']).default('viber'),
+    preferredContact: z.enum(CONTACT_CHANNELS).default('viber'),
+    instagram: z.string().trim().max(LIMITS.instagram, { error: 'tooLong' }).optional().default(''),
     privacyConsent: z.literal(true, { error: 'consent' }),
     locale: z.enum(['mk', 'en']).default('mk'),
     items: z
@@ -95,7 +107,7 @@ function orderObject(maxQuantityPerLine = 5) {
 }
 
 export function orderSchema(maxQuantityPerLine = 5) {
-  return orderObject(maxQuantityPerLine).superRefine(emailWhenChosen)
+  return orderObject(maxQuantityPerLine).refine(hasContact, contactRule)
 }
 
 export type OrderInput = z.input<ReturnType<typeof orderSchema>>
@@ -107,14 +119,14 @@ export function customerSchema() {
     .pick({
     customerName: true,
     phone: true,
-    email: true,
     city: true,
     address: true,
     notes: true,
     preferredContact: true,
+    instagram: true,
     privacyConsent: true,
     })
-    .superRefine(emailWhenChosen)
+    .refine(hasContact, contactRule)
 }
 
 /** Merge duplicate kit lines so stock checks see the real quantity per kit. */
@@ -151,15 +163,4 @@ export function restoreQuantities(
     .map((i) => ({ kitId: typeof i.kit === 'object' && i.kit ? i.kit.id : (i.kit as number | null | undefined), quantity: i.quantity }))
     .filter((l): l is { kitId: number; quantity: number } => typeof l.kitId === 'number' && l.quantity > 0)
   return mergeLines(lines)
-}
-
-/** Plain-text summary the customer can paste into Viber (no personal data). */
-export function orderSummaryText(
-  ref: string,
-  lines: { title: string; quantity: number }[],
-  labels: { order: string; total?: string | null },
-): string {
-  return [`${labels.order} ${ref}`, ...lines.map((l) => `• ${l.title} × ${l.quantity}`), labels.total ?? '']
-    .filter(Boolean)
-    .join('\n')
 }

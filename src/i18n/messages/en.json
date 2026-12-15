@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "SKLOPI",
     "defaultTitle": "SKLOPI: Build. Discover. Create.",
-    "defaultDescription": "Wooden build-it-yourself kits for curious minds aged 6 to 12. Order online, we confirm on Viber, you pay on delivery."
+    "defaultDescription": "Wooden build-it-yourself kits for curious minds aged 6 to 12. Order without online payment, you pay on delivery."
   },
   "common": {
     "skipToContent": "Skip to content",
@@ -104,8 +104,8 @@
         "body": "Fill in a short form, no online payment."
       },
       {
-        "title": "We confirm on Viber",
-        "body": "We'll message you the details and delivery."
+        "title": "We write to you",
+        "body": "On Viber or Instagram, once we accept your order."
       },
       {
         "title": "Build it!",
@@ -258,37 +258,50 @@
     "subtotal": "Subtotal",
     "total": "Total",
     "shipping": "Delivery",
-    "totalOnViber": "We will confirm the total on Viber.",
-    "shippingOnViber": "We confirm the delivery cost on Viber.",
     "checkout": "Continue to order",
     "unavailable": "Can't be ordered: {title}",
     "added": "{title} was added to your cart.",
     "maxReached": "Maximum {max} of one box.",
-    "close": "Close cart"
+    "close": "Close cart",
+    "plusDelivery": "{total} + delivery",
+    "deliveryLater": "We'll write you the delivery price when we accept the order, before we ship it."
   },
   "order": {
     "title": "ORDER",
-    "intro": "A short form, no online payment. We will message you on Viber to confirm the order.",
-    "summary": "Your order",
-    "payOnDelivery": "Pay on delivery",
-    "yourDetails": "Your details",
+    "intro": "Three short steps, no online payment.",
+    "payOnDelivery": "You pay on delivery",
+    "stepDone": "done",
+    "steps": {
+      "box": "Your box",
+      "address": "Where should we send it?",
+      "contact": "Where should we write to you?"
+    },
+    "contactLead": "We'll write when we accept the order and when it ships.",
+    "viberNumber": "We'll write to {phone}.",
+    "viberNumberEmpty": "We'll write to the phone number from step 2.",
+    "nextTitle": "What happens next?",
+    "next": [
+      "You send the order.",
+      "We look at it and write to you when we accept it.",
+      "We pack it and send it to you.",
+      "You pay when you get it."
+    ],
     "fields": {
       "customerName": "Full name",
-      "phone": "Phone (Viber)",
-      "email": "Email (optional)",
+      "phone": "Phone",
       "city": "City",
       "address": "Delivery address",
       "notes": "Note (optional)",
-      "preferredContact": "How should we contact you?",
-      "privacyConsent": "I agree that my details are used for this order, as described in the <link>privacy policy</link>."
+      "privacyConsent": "I agree that my details are used for this order, as described in the <link>privacy policy</link>.",
+      "instagram": "Your Instagram username"
     },
     "contact": {
       "viber": "Viber",
-      "phone": "Phone call",
-      "email": "Email"
+      "instagram": "Instagram"
     },
     "hints": {
-      "phone": "e.g. 070 123 456"
+      "phone": "For the courier. E.g. 070 123 456",
+      "instagram": "E.g. @ana.petrova"
     },
     "required": "required",
     "submit": "Send order",
@@ -299,7 +312,6 @@
       "tooLong": "This is too long.",
       "phone": "Please enter a valid phone number.",
       "email": "Please enter a valid email.",
-      "emailNeeded": "Add your email, or pick Viber or a phone call.",
       "consent": "We need your consent.",
       "quantity": "Invalid quantity.",
       "cartEmpty": "Your cart is empty.",
@@ -311,25 +323,35 @@
       "expired": "The form expired. Please refresh the page and try again.",
       "captcha": "Please confirm you are not a robot.",
       "server": "Something went wrong. Please try again or message us on Viber.",
-      "network": "No connection. Check your internet and try again."
+      "network": "No connection. Check your internet and try again.",
+      "instagram": "Enter your username, e.g. @ana.petrova."
     },
     "honeypot": "Leave this field empty"
   },
   "success": {
-    "title": "THANK YOU!",
-    "lead": "We received your order.",
+    "title": "YOUR ORDER IS SENT!",
+    "lead": "We'll write to you on {channel} when we accept it. There's nothing else you need to do.",
+    "instagramHint": "Can't see our message on Instagram? Check “Message requests”.",
+    "status": {
+      "confirmed": "Your order is accepted and we're preparing it.",
+      "in_production": "Your order is being made.",
+      "shipped": "Your order is on its way.",
+      "delivered": "Your order has been delivered. Enjoy building!",
+      "cancelled": "This order was cancelled."
+    },
     "ref": "Order number",
     "items": "What you ordered",
     "next": "What happens next",
-    "defaultNext": "Your order is in. We'll message you on Viber when it's ready and on its way. You pay on delivery.",
-    "viber": "Send the order on Viber",
-    "copy": "Copy order summary",
-    "copied": "Copied! Paste it into Viber.",
-    "copyHint": "The Viber button copies your order and opens a chat with us: paste and send.",
+    "steps": [
+      "We look at your order.",
+      "We write to you on {channel} when we accept it.",
+      "We pack it and send it to you.",
+      "You pay when you get it."
+    ],
+    "question": "Have a question?",
+    "viber": "Message us on Viber",
     "instagram": "Message us on Instagram",
-    "orderWord": "Order",
-    "notFound": "We couldn't find this order.",
-    "viberHint": "Your order is copied. In Viber, just paste it and send it to us."
+    "notFound": "We couldn't find this order."
   },
   "contactForm": {
     "title": "WRITE TO US",

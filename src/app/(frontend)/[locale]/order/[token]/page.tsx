@@ -5,14 +5,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getPayload } from 'payload'
 
 import { Illustration } from '@/components/illustrations/Illustration'
-import { CopySummary } from '@/components/order/CopySummary'
-import { SendOnViber } from '@/components/order/SendOnViber'
-import { ExternalButton } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { contactLinks } from '@/lib/contact'
 import { getSiteSettings } from '@/lib/data'
 import { formatPrice } from '@/lib/format'
-import { orderSummaryText } from '@/lib/order'
 import { getOrderByToken } from '@/lib/orders-server'
 
 type Props = { params: Promise<{ locale: Locale; token: string }> }
@@ -24,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t('title'), robots: { index: false, follow: false }, referrer: 'no-referrer' }
 }
 
-/** Order success page. Shows the reference and a non-personal summary only (no name, phone or address). */
+/** "Order sent": what happens next. The customer has nothing left to do, copy or confirm. */
 export default async function OrderSuccessPage({ params }: Props) {
   const { locale, token } = await params
   setRequestLocale(locale)
@@ -32,52 +28,72 @@ export default async function OrderSuccessPage({ params }: Props) {
   const order = await getOrderByToken(payload, token)
   if (!order) notFound()
 
-  const [t, tc, tcart, settings] = await Promise.all([
+  const [t, tc, tcart, to, settings] = await Promise.all([
     getTranslations({ locale, namespace: 'success' }),
     getTranslations({ locale, namespace: 'common' }),
     getTranslations({ locale, namespace: 'cart' }),
+    getTranslations({ locale, namespace: 'order' }),
     getSiteSettings(locale),
   ])
   const c = contactLinks(settings)
+  const channel = to(`contact.${order.channel}`)
   const money = (n: number) => tc('priceMKD', { price: formatPrice(n, locale) })
-  const totalText = order.total !== null ? `${tcart('total')}: ${money(order.total)}` : tcart('totalOnViber')
-  const summary = orderSummaryText(order.ref, order.items, { order: t('orderWord'), total: totalText })
+  // The customer may open this page again later, when the order has moved on.
+  const isNew = order.status === 'new'
+  const question = [
+    c.viber ? { href: c.viber, label: t('viber') } : null,
+    c.instagram ? { href: c.instagram, label: t('instagram') } : null,
+  ].filter((x): x is { href: string; label: string } => x !== null)
 
   return (
     <main id="main" className="bg-orange text-navy">
       <div className="container-x grid gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
-          <Illustration name="box" className="w-28" />
-          <h1 className="display display-lg break-words">{t('title')}</h1>
-          <p className="text-2xl font-bold">{t('lead')}</p>
+          <Illustration name="box-closed" className="w-28" />
+          <h1 className="display display-lg break-words">{isNew ? t('title') : to('title')}</h1>
+          <p className="max-w-2xl text-2xl font-bold" data-order-lead>
+            {isNew ? t('lead', { channel }) : t(`status.${order.status as Exclude<typeof order.status, 'new'>}`)}
+          </p>
+          {isNew && order.channel === 'instagram' ? <p className="max-w-2xl font-semibold">{t('instagramHint')}</p> : null}
           <div className="bg-navy text-paper inline-block rounded-2xl px-6 py-4">
             <p className="text-sm font-bold tracking-widest uppercase">{t('ref')}</p>
             <p className="display text-orange text-6xl" data-order-ref>
               {order.ref}
             </p>
           </div>
-          <section aria-labelledby="next-title" className="bg-paper border-navy rounded-2xl border-[3px] p-6 shadow-[6px_6px_0_0_var(--color-navy)]">
-            <h2 id="next-title" className="display text-3xl">
-              {t('next')}
-            </h2>
-            <p className="mt-2 whitespace-pre-line">{settings.orderSuccessNote || t('defaultNext')}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              {c.viber ? (
-                <SendOnViber href={c.viber} text={summary} label={t('viber')} hint={t('viberHint')} />
-              ) : (
-                <ExternalButton href={null} variant="orange" disabledLabel={tc('contactSoon')}>
-                  {t('viber')}
-                </ExternalButton>
-              )}
-              <CopySummary text={summary} label={t('copy')} copiedLabel={t('copied')} />
-              {c.instagram ? (
-                <ExternalButton href={c.instagram} variant="paper">
-                  {t('instagram')}
-                </ExternalButton>
-              ) : null}
-            </div>
-            <p className="mt-3 text-sm">{t('copyHint')}</p>
-          </section>
+          {isNew ? (
+            <section aria-labelledby="next-title" className="bg-paper border-navy rounded-2xl border-[3px] p-6 shadow-[6px_6px_0_0_var(--color-navy)]">
+              <h2 id="next-title" className="display text-3xl">
+                {t('next')}
+              </h2>
+              <ol className="mt-4 space-y-3">
+                {(t.raw('steps') as string[]).map((step, i) => (
+                  <li key={step} className="flex items-start gap-3 font-semibold">
+                    <span aria-hidden="true" className="bg-yellow border-navy grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 font-black">
+                      {i + 1}
+                    </span>
+                    <span className="pt-1">{step.replace('{channel}', channel)}</span>
+                  </li>
+                ))}
+              </ol>
+              {settings.orderSuccessNote ? <p className="mt-4 whitespace-pre-line">{settings.orderSuccessNote}</p> : null}
+            </section>
+          ) : null}
+          {question.length ? (
+            <p className="flex flex-wrap items-center gap-x-4 font-semibold">
+              {t('question')}
+              {question.map((q) => (
+                <a
+                  key={q.href}
+                  href={q.href}
+                  className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+                  {...(q.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  {q.label}
+                </a>
+              ))}
+            </p>
+          ) : null}
         </div>
 
         <section aria-labelledby="items-title" className="bg-paper border-navy self-start rounded-2xl border-[3px] p-6">
@@ -93,9 +109,23 @@ export default async function OrderSuccessPage({ params }: Props) {
                 <span>{typeof i.price === 'number' ? money(i.price * i.quantity) : tc('priceSoon')}</span>
               </li>
             ))}
+            {order.shippingFee !== null ? (
+              <li className="flex justify-between gap-4 py-3">
+                <span className="font-semibold">{tcart('shipping')}</span>
+                <span>{money(order.shippingFee)}</span>
+              </li>
+            ) : null}
           </ul>
-          <p className="border-navy/30 mt-2 border-t-2 pt-3 text-lg font-bold">{totalText}</p>
-          <p className="mt-3 font-semibold">{tc('payOnDelivery')}</p>
+          {order.subtotal !== null ? (
+            <p className="border-navy/30 mt-2 flex justify-between gap-4 border-t-2 pt-3 text-lg font-bold">
+              <span>{tcart('total')}</span>
+              <span data-order-total>
+                {order.total !== null ? money(order.total) : tcart('plusDelivery', { total: money(order.subtotal) })}
+              </span>
+            </p>
+          ) : null}
+          {order.total === null ? <p className="mt-2 text-sm">{settings.shippingNote || tcart('deliveryLater')}</p> : null}
+          <p className="mt-3 font-semibold">{to('payOnDelivery')}</p>
         </section>
       </div>
     </main>
