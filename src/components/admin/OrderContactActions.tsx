@@ -7,6 +7,7 @@ import {
   instagramProfile,
   MESSAGE_STAGES,
   orderLocale,
+  orderPath,
   renderOrderMessage,
   STAGE_LABELS,
   stageForStatus,
@@ -55,7 +56,15 @@ export function OrderContactActions() {
   const onInstagram = channel === 'instagram' && Boolean(instagram)
   const stage = picked ?? stageForStatus(status)
   const template = stage && templates ? templates[stage]?.trim() : ''
-  const message = template ? renderOrderMessage(template, { ...(getData() as MessageOrder), shippingFee: fee }) : ''
+  const order = getData() as MessageOrder & { publicToken?: string | null }
+  // `template` is only there once the browser has loaded it, so `window` is never touched on the server.
+  const message = template
+    ? renderOrderMessage(template, {
+        ...order,
+        shippingFee: fee,
+        link: order.publicToken ? window.location.origin + orderPath(locale, order.publicToken) : null,
+      })
+    : ''
   const flash = (text: string) => {
     setNote(text)
     window.setTimeout(() => setNote(''), 6000)

@@ -74,7 +74,7 @@ export const Orders: CollectionConfig = {
           admin: {
             width: '50%',
             description:
-              'Cancelling puts the pieces back into stock (once). If you un-cancel, adjust the stock by hand. / Откажувањето ги враќа парчињата на залиха (еднаш).',
+              'The customer sees this on their order page (the link in your “accepted” message), as soon as you save. / Купувачот ја гледа состојбата на својот линк штом зачувате. Cancelling puts the pieces back into stock (once). If you un-cancel, adjust the stock by hand. / Откажувањето ги враќа парчињата на залиха (еднаш).',
           },
         },
       ],

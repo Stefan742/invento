@@ -290,6 +290,7 @@ Full review in `docs/QA_REPORT.md`.
 ## Ordering: sent, then accepted (2026-12-15)
 
 - **The customer sends an order, the owner accepts it and writes.** The customer never confirms, copies or sends anything. The "order sent" page says so and shows what happens next. Opened again later, it shows the order's current state. This replaces "send the order on Viber" with a copied summary.
+- **The status is what the customer sees.** The "accepted" message carries the link to their private order page (`{link}`), which shows the five stages and where the order is now. Changing the status in the admin updates that page; nothing is sent automatically. No name, phone or address is on it.
 - **One page, three numbered steps** (box and price, address, where to write). A step's number turns into a tick when it is complete, using the same Zod schema as the server.
 - **Contact is Viber or Instagram only** (the owner does not call). Viber uses the phone the courier needs anyway; Instagram asks for a username. The email field and the customer email are gone; old orders keep their values.
 - **A kit needs a price to be ordered;** without one it counts as "coming soon" everywhere, including the order route.

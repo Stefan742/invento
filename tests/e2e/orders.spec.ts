@@ -141,6 +141,13 @@ for (const locale of ['mk', 'en'] as const) {
     expect((await patch({ shippingFee: null })).total).toBeNull()
     await page.reload()
     await expect(page.locator('[data-order-lead]')).toHaveText(L ? 'Нарачката е прифатена и ја подготвуваме.' : "Your order is accepted and we're preparing it.")
+    await expect(page.locator('[aria-current="step"]')).toHaveAttribute('data-stage', 'confirmed')
+
+    // Through the link in the owner's message, the page follows the status.
+    await patch({ status: 'shipped' })
+    await page.reload()
+    await expect(page.locator('[aria-current="step"]')).toContainText(L ? 'На пат кон вас' : 'On its way to you')
+    await expect(page.locator('main')).not.toContainText(phone)
   })
 }
 

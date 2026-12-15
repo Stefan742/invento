@@ -17,10 +17,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'success' })
   // Private, unguessable URL: never indexed, never sent as a referrer.
-  return { title: t('title'), robots: { index: false, follow: false }, referrer: 'no-referrer' }
+  return { title: t('pageTitle'), robots: { index: false, follow: false }, referrer: 'no-referrer' }
 }
 
-/** "Order sent": what happens next. The customer has nothing left to do, copy or confirm. */
+const STAGES = ['new', 'confirmed', 'in_production', 'shipped', 'delivered'] as const
+
+/**
+ * Right after ordering: "order sent" and what happens next. Later, through the link in the owner's
+ * message: where the order is now. The customer has nothing to do, copy or confirm.
+ */
 export default async function OrderSuccessPage({ params }: Props) {
   const { locale, token } = await params
   setRequestLocale(locale)
@@ -40,6 +45,7 @@ export default async function OrderSuccessPage({ params }: Props) {
   const money = (n: number) => tc('priceMKD', { price: formatPrice(n, locale) })
   // The customer may open this page again later, when the order has moved on.
   const isNew = order.status === 'new'
+  const stage = STAGES.findIndex((s) => s === order.status) // -1 when cancelled
   const question = [
     c.viber ? { href: c.viber, label: t('viber') } : null,
     c.instagram ? { href: c.instagram, label: t('instagram') } : null,
@@ -77,6 +83,36 @@ export default async function OrderSuccessPage({ params }: Props) {
                 ))}
               </ol>
               {settings.orderSuccessNote ? <p className="mt-4 whitespace-pre-line">{settings.orderSuccessNote}</p> : null}
+            </section>
+          ) : stage > 0 ? (
+            <section aria-labelledby="track-title" className="bg-paper border-navy rounded-2xl border-[3px] p-6 shadow-[6px_6px_0_0_var(--color-navy)]">
+              <h2 id="track-title" className="display text-3xl">
+                {t('track')}
+              </h2>
+              <ol className="mt-5">
+                {STAGES.map((s, i) => {
+                  const last = i === STAGES.length - 1
+                  const done = i < stage || (last && i === stage)
+                  const now = i === stage
+                  return (
+                    <li key={s} data-stage={s} aria-current={now ? 'step' : undefined} className="relative flex gap-4 pb-6 last:pb-0">
+                      {last ? null : (
+                        <span aria-hidden="true" className={`absolute top-9 bottom-0 left-[1.0625rem] w-[3px] ${i < stage ? 'bg-navy' : 'bg-navy/20'}`} />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] font-black ${done ? 'bg-teal border-navy' : now ? 'bg-yellow border-navy' : 'border-navy/30 bg-white'}`}
+                      >
+                        {done ? '✓' : now ? '●' : ''}
+                      </span>
+                      <span className={`pt-1 text-lg ${now ? 'font-black' : 'font-semibold'}`}>
+                        {t(`stages.${s}`)}
+                        {done || now ? <span className="sr-only"> ({now ? t('now') : t('done')})</span> : null}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ol>
             </section>
           ) : null}
           {question.length ? (

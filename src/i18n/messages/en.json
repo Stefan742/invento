@@ -339,6 +339,17 @@
       "delivered": "Your order has been delivered. Enjoy building!",
       "cancelled": "This order was cancelled."
     },
+    "track": "Where is my order?",
+    "stages": {
+      "new": "Received",
+      "confirmed": "Accepted",
+      "in_production": "Being made",
+      "shipped": "On its way to you",
+      "delivered": "Delivered"
+    },
+    "done": "done",
+    "now": "now",
+    "pageTitle": "Order",
     "ref": "Order number",
     "items": "What you ordered",
     "next": "What happens next",

@@ -368,7 +368,7 @@ export interface Order {
    */
   ref?: string | null;
   /**
-   * Cancelling puts the pieces back into stock (once). If you un-cancel, adjust the stock by hand. / Откажувањето ги враќа парчињата на залиха (еднаш).
+   * The customer sees this on their order page (the link in your “accepted” message), as soon as you save. / Купувачот ја гледа состојбата на својот линк штом зачувате. Cancelling puts the pieces back into stock (once). If you un-cancel, adjust the stock by hand. / Откажувањето ги враќа парчињата на залиха (еднаш).
    */
   status: 'new' | 'confirmed' | 'in_production' | 'shipped' | 'delivered' | 'cancelled';
   customerName: string;
@@ -1234,7 +1234,7 @@ export interface SiteSetting {
    */
   orderSuccessNote?: string | null;
   /**
-   * What the send button in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: {name} {ref} {items} {total} {address}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: {name} {ref} {items} {total} {address}.
+   * What the send button in an order copies for the customer, per stage. Switch the language at the top for the English version. Placeholders, filled in automatically: {name} {ref} {items} {total} {address} {link}. Empty = no message for that stage. / Пораките што се копираат за купувачот, по фаза. Замени: {name} {ref} {items} {total} {address} {link}.
    */
   orderMessages?: {
     confirmed?: string | null;

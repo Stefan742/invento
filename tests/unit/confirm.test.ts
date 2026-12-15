@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { amountToPay, DEFAULT_ORDER_MESSAGES, instagramProfile, intlPhone, renderOrderMessage, stageForStatus, viberChatLink } from '@/lib/confirm'
+import { amountToPay, DEFAULT_ORDER_MESSAGES, instagramProfile, intlPhone, orderPath, renderOrderMessage, stageForStatus, viberChatLink } from '@/lib/confirm'
 
 describe('order messages', () => {
   it('turns stored numbers into international ones', () => {
@@ -26,6 +26,7 @@ describe('order messages', () => {
     address: 'Партизанска 1',
     total: 1200,
     locale: 'mk',
+    link: 'https://x.mk/mk/order/abc',
     items: [{ titleSnapshot: 'Мини катапулта', quantity: 2 }],
   }
 
@@ -34,7 +35,7 @@ describe('order messages', () => {
     expect(t).toContain('Здраво Ана!')
     expect(t).toContain('SKL-0012 е прифатена')
     expect(t).toContain('• Мини катапулта × 2')
-    expect(t).toContain('Плаќате при достава: 1.200 ден. Ви благодариме!')
+    expect(t).toContain('Плаќате при достава: 1.200 ден.\nСледете ја нарачката тука: https://x.mk/mk/order/abc\nВи благодариме!')
     expect(renderOrderMessage(DEFAULT_ORDER_MESSAGES.mk.shipped, order)).toContain('на пат до Скопје, Партизанска 1.')
   })
 
@@ -44,6 +45,13 @@ describe('order messages', () => {
     const t = renderOrderMessage(DEFAULT_ORDER_MESSAGES.en.confirmed, { ...order, locale: 'en', total: null })
     expect(t).toContain('You pay on delivery: the agreed amount.')
     expect(t).not.toMatch(/MKD/)
+  })
+
+  it('leaves the whole link line out when the order has no page', () => {
+    const t = renderOrderMessage(DEFAULT_ORDER_MESSAGES.mk.confirmed, { ...order, link: null })
+    expect(t).not.toMatch(/Следете|\{link\}/)
+    expect(t).toContain('ден.\nВи благодариме!')
+    expect(orderPath('en', 'abc')).toBe('/en/order/abc')
   })
 
   it('says what to pay, with the delivery price as soon as it is known', () => {

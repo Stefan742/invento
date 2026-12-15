@@ -25,18 +25,18 @@ export function stageForStatus(status: string | null | undefined): MessageStage 
   return null // cancelled
 }
 
-export const PLACEHOLDERS = '{name} {ref} {items} {total} {address}'
+export const PLACEHOLDERS = '{name} {ref} {items} {total} {address} {link}'
 
 /** Starting texts. No delivery times or other promises: the owner adds those in their own words. */
 export const DEFAULT_ORDER_MESSAGES: Record<Locale, Record<MessageStage, string>> = {
   mk: {
-    confirmed: 'Здраво {name}! Вашата нарачка {ref} е прифатена и ја подготвуваме:\n{items}\nПлаќате при достава: {total}. Ви благодариме!',
+    confirmed: 'Здраво {name}! Вашата нарачка {ref} е прифатена и ја подготвуваме:\n{items}\nПлаќате при достава: {total}.\nСледете ја нарачката тука: {link}\nВи благодариме!',
     in_production: 'Здраво {name}! Вашата нарачка {ref} е во изработка. Ќе ви пишеме кога ќе ја испратиме.',
     shipped: 'Здраво {name}! Вашата пратка {ref} е на пат до {address}. Плаќате при достава: {total}.',
     delivered: 'Ви благодариме за нарачката {ref}, {name}! Уживајте во градењето.',
   },
   en: {
-    confirmed: "Hi {name}! Your order {ref} is accepted and we're preparing it:\n{items}\nYou pay on delivery: {total}. Thank you!",
+    confirmed: "Hi {name}! Your order {ref} is accepted and we're preparing it:\n{items}\nYou pay on delivery: {total}.\nFollow your order here: {link}\nThank you!",
     in_production: "Hi {name}! Your order {ref} is being made. We'll message you when it ships.",
     shipped: 'Hi {name}! Your parcel {ref} is on its way to {address}. You pay on delivery: {total}.',
     delivered: 'Thank you for your order {ref}, {name}! Enjoy building.',
@@ -44,6 +44,8 @@ export const DEFAULT_ORDER_MESSAGES: Record<Locale, Record<MessageStage, string>
 }
 
 export type MessageOrder = {
+  /** The customer's private order page; see orderPath. */
+  link?: string | null
   ref?: string | null
   customerName?: string | null
   city?: string | null
@@ -92,6 +94,9 @@ export function amountToPay(o: MessageOrder, locale: Locale): string | null {
 export const instagramProfile = (username: string | null | undefined) =>
   username ? `https://www.instagram.com/${encodeURIComponent(username)}/` : null
 
+/** The customer's private page: what they ordered and where the order is now. */
+export const orderPath = (locale: Locale, token: string) => `/${locale}/order/${token}`
+
 /** Fills a message template with the order's details. Unknown placeholders are left as they are. */
 export function renderOrderMessage(template: string, o: MessageOrder): string {
   const locale = orderLocale(o)
@@ -103,10 +108,13 @@ export function renderOrderMessage(template: string, o: MessageOrder): string {
       .map((i) => `• ${i.titleSnapshot} × ${i.quantity ?? 1}`)
       .join('\n'),
     total: amountToPay(o, locale) ?? (locale === 'mk' ? 'договорениот износ' : 'the agreed amount'),
+    link: o.link ?? '',
     address: [o.city, o.address].map((s) => (s ?? '').trim()).filter(Boolean).join(', '),
   }
-  return template
-    .replace(/\{(name|ref|items|total|address)\}/g, (_, k: string) => values[k])
+  // An order typed in by hand has no page: leave the whole line about the link out.
+  const text = o.link ? template : template.split('\n').filter((line) => !line.includes('{link}')).join('\n')
+  return text
+    .replace(/\{(name|ref|items|total|address|link)\}/g, (_, k: string) => values[k])
     .replace(/[ \t]+([!,.?])/g, '$1') // "Здраво !" when there is no name
     .trim()
 }
