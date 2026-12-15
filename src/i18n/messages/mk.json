@@ -21,6 +21,7 @@
     "emailCta": "Пишете ни е-пошта",
     "soldOut": "Распродадено",
     "comingSoon": "Наскоро",
+    "releaseDate": "Излегува: {date}",
     "nextDrop": "Следна серија",
     "nextDropDate": "Следна серија: {date}",
     "nextBatchSoon": "Следна серија наскоро",
@@ -131,6 +132,20 @@
     "available": "Достапно",
     "quantity": "Количина",
     "notOrderable": "Оваа кутија моментално не може да се порача."
+  },
+  "countdown": {
+    "now": "Секој момент…",
+    "days": "{n, plural, one {ден} other {дена}}",
+    "hours": "{n, plural, one {час} other {часа}}",
+    "minutes": "мин.",
+    "seconds": "сек."
+  },
+  "tellMe": {
+    "release": "Јави ми кога ќе излезе",
+    "again": "Јави ми кога ќе има пак",
+    "releaseMessage": "Здраво! Ве молам јавете ми кога ќе излезе кутијата „{title}“.",
+    "againMessage": "Здраво! Ве молам јавете ми кога пак ќе ја има кутијата „{title}“.",
+    "hint": "Пораката е копирана. Во Viber само залепете ја и испратете ни ја."
   },
   "gallery": {
     "title": "ГАЛЕРИЈА",

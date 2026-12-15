@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server'
 
 import type { Locale } from '@/i18n/routing'
-import { getAvailability, getStockBar } from '@/lib/availability'
-import { formatDate, formatPrice, isUpcoming } from '@/lib/format'
+import { getStockBar } from '@/lib/availability'
+import { formatPrice } from '@/lib/format'
 import type { Kit } from '@/payload-types'
 
 import { Chip, GearRating, StockBar, cx } from '../ui'
@@ -32,31 +32,15 @@ export async function KitChips({ kit, locale }: { kit: Kit; locale: Locale }) {
   )
 }
 
-/** Availability state, stock bar, lead time / next drop. Shows only what the owner filled in. */
+/** Stock bar and lead time of a kit that can be ordered. Shows only what the owner filled in. */
 export async function KitAvailability({ kit, locale }: { kit: Kit; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'common' })
-  const availability = getAvailability(kit)
   const bar = getStockBar(kit)
-  const drop = isUpcoming(kit.nextDropDate) ? kit.nextDropDate : null
-
+  if (!bar && !kit.leadTimeText) return null
   return (
     <div className="space-y-2">
-      {availability === 'sold_out' ? (
-        <p className="bg-navy text-paper inline-block rounded-full px-3 py-1 text-sm font-bold">{t('soldOut')}</p>
-      ) : availability === 'coming_soon' ? (
-        <p className="bg-teal text-navy border-navy inline-block rounded-full border-2 px-3 py-1 text-sm font-bold">
-          {t('comingSoon')}
-        </p>
-      ) : null}
-      {bar && availability !== 'coming_soon' ? (
-        <StockBar remaining={bar.remaining} total={bar.total} label={t('stockLeft', { n: bar.remaining, total: bar.total })} />
-      ) : null}
-      {availability !== 'available' && drop ? (
-        <p className="text-sm font-semibold">{t('nextDropDate', { date: formatDate(drop, locale) })}</p>
-      ) : null}
-      {kit.leadTimeText && availability === 'available' ? (
-        <p className="text-sm font-semibold">{kit.leadTimeText}</p>
-      ) : null}
+      {bar ? <StockBar remaining={bar.remaining} total={bar.total} label={t('stockLeft', { n: bar.remaining, total: bar.total })} /> : null}
+      {kit.leadTimeText ? <p className="text-sm font-semibold">{kit.leadTimeText}</p> : null}
     </div>
   )
 }

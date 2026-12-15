@@ -136,6 +136,17 @@ export const Kits: CollectionConfig = {
               },
             },
             {
+              name: 'releaseDate',
+              type: 'date',
+              label: 'Release date and time / Датум и час на излегување',
+              admin: {
+                condition: (data) => Boolean(data?.comingSoon),
+                date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMM yyyy, HH:mm', timeFormat: 'HH:mm', timeIntervals: 30 },
+                description:
+                  'Shows a countdown on the card. At that moment the kit can be ordered BY ITSELF; if you are late, move the date. Empty = "Coming soon" without a countdown. / Прикажува одбројување. Во тој момент кутијата САМА се отвора за нарачка; ако доцните, поместете го датумот. Празно = без одбројување.',
+              },
+            },
+            {
               type: 'row',
               fields: [
                 {
@@ -164,9 +175,9 @@ export const Kits: CollectionConfig = {
               name: 'nextDropDate',
               type: 'date',
               admin: {
-                date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' },
+                date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMM yyyy, HH:mm', timeFormat: 'HH:mm', timeIntervals: 30 },
                 description:
-                  'Optional: when the next batch is ready. / Опционално: кога е готова следната серија.',
+                  'Optional: when the next batch is ready. A sold-out kit then shows a countdown; it can be ordered again once you enter the new stock. / Опционално: кога е готова следната серија. Распродадена кутија покажува одбројување; повторно се порачува кога ќе ја внесете новата количина.',
               },
             },
             {

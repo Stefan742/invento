@@ -8,7 +8,8 @@ import { resolveImage } from '@/lib/media'
 import type { Kit } from '@/payload-types'
 
 import { Illustration } from '../illustrations/Illustration'
-import { GearRating } from '../ui'
+import { notYetDate, TapedBox } from '../kits/NotYet'
+import { cx, GearRating } from '../ui'
 import { GiantTitle, Section } from './Section'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -36,9 +37,11 @@ export async function Showcase({ locale, kits, title }: { locale: Locale; kits: 
         className="mt-[clamp(1rem,4svh,2.5rem)] flex snap-x snap-mandatory gap-6 overflow-x-auto px-[max(1rem,calc((100vw-88rem)/2+3rem))] pb-[clamp(3rem,8svh,7rem)] [scrollbar-width:thin]"
         aria-label={title || th('showcaseTitle')}
       >
-        {kits.map((kit, i) => {
+        {kits.map(async (kit, i) => {
           const img = resolveImage(kit.heroImage, 'card')
           const availability = getAvailability(kit)
+          const closed = availability !== 'available'
+          const date = closed ? await notYetDate(kit, locale) : null
           return (
             <li
               key={kit.id}
@@ -54,7 +57,9 @@ export async function Showcase({ locale, kits, title }: { locale: Locale; kits: 
                   {/* the disc */}
                   <div className="bg-orange border-navy absolute inset-0 rounded-full border-[3px]" />
                   <div className="absolute inset-[12%] overflow-hidden rounded-full">
-                    {img ? (
+                    {closed ? (
+                      <TapedBox kit={kit} locale={locale} className="bg-navy-90 h-full w-full" />
+                    ) : img ? (
                       <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="26rem" className="h-full w-full object-cover" />
                     ) : (
                       <Illustration name="box" className="mt-[12%] w-full" />
@@ -82,11 +87,15 @@ export async function Showcase({ locale, kits, title }: { locale: Locale; kits: 
                   </p>
                   <h3 className="display text-[clamp(2.5rem,min(7vw,9svh),6rem)]">{kit.title}</h3>
                   {kit.shortDescription ? <p className="max-w-md text-lg">{kit.shortDescription}</p> : null}
+                  {date ? <p className="text-lg font-bold">{date}</p> : null}
                   <Link
                     href={`/kits/${kit.slug}`}
-                    className="bg-orange text-navy border-navy display inline-grid min-h-14 rotate-[-6deg] place-items-center rounded-full border-[3px] px-7 text-3xl shadow-[4px_4px_0_0_var(--color-navy)] transition-transform hover:rotate-[-2deg]"
+                    className={cx(
+                      'border-navy display inline-grid min-h-14 rotate-[-6deg] place-items-center rounded-full border-[3px] px-7 text-3xl transition-transform hover:rotate-[-2deg]',
+                      closed ? 'bg-navy text-paper' : 'bg-orange text-navy shadow-[4px_4px_0_0_var(--color-navy)]',
+                    )}
                   >
-                    {availability === 'available' ? t('order') : availability === 'sold_out' ? t('soldOut') : t('comingSoon')}
+                    {closed ? t('seeKit') : t('order')}
                     <span className="sr-only">: {kit.title}</span>
                   </Link>
                 </div>

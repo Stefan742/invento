@@ -28,7 +28,7 @@ export default async function KitsPage({ params }: Props) {
   return (
     <main id="main">
       <PageHeader title={t('title')} intro={t('intro')} world="yellow" art="box" />
-      <section className="bg-paper text-navy">
+      <section className="bg-paper text-navy overflow-x-clip">
         <div className="container-x py-16 sm:py-20">
           {allSoldOut ? (
             <div className="mb-12">

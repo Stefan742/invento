@@ -21,6 +21,7 @@
     "emailCta": "Email us",
     "soldOut": "Sold out",
     "comingSoon": "Coming soon",
+    "releaseDate": "Out on {date}",
     "nextDrop": "Next batch",
     "nextDropDate": "Next batch: {date}",
     "nextBatchSoon": "Next batch soon",
@@ -131,6 +132,20 @@
     "available": "Available",
     "quantity": "Quantity",
     "notOrderable": "This box can't be ordered right now."
+  },
+  "countdown": {
+    "now": "Any moment now…",
+    "days": "{n, plural, one {day} other {days}}",
+    "hours": "{n, plural, one {hour} other {hours}}",
+    "minutes": "min",
+    "seconds": "sec"
+  },
+  "tellMe": {
+    "release": "Tell me when it's out",
+    "again": "Tell me when it's back",
+    "releaseMessage": "Hi! Please let me know when the \"{title}\" box is out.",
+    "againMessage": "Hi! Please let me know when the \"{title}\" box is back.",
+    "hint": "The message is copied. In Viber, just paste it and send it to us."
   },
   "gallery": {
     "title": "GALLERY",

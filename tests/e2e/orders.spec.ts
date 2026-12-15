@@ -132,6 +132,30 @@ test('sold-out kit cannot be added or ordered', async ({ page, request }) => {
   expect(await res.json()).toMatchObject({ code: 'stock', kits: ['E2E e2e-sold-out'] })
 })
 
+test('a coming-soon kit shows a countdown and opens by itself at its release date', async ({ page, request }) => {
+  await page.goto('/mk/kits') // so the page is compiled before the clock starts
+  const token = await formToken(request)
+  const second = await formToken(request, '/en/order')
+  const id = await createKit(request, 'e2e-soon', { priceMKD: 900, comingSoon: true, releaseDate: new Date(Date.now() + 14_000).toISOString() })
+
+  await page.goto('/mk/kits')
+  const card = page.locator('article', { has: page.getByRole('link', { name: 'E2E e2e-soon' }) })
+  await expect(card).toHaveAttribute('data-kit-state', 'coming_soon')
+  await expect(card.getByText('Наскоро', { exact: true })).toBeVisible()
+  await expect(card.getByText(/^Излегува: /)).toBeVisible()
+  await expect(card.locator('[data-countdown]')).toContainText(/00\s*дена\s*00\s*часа/)
+  await expect(card.getByRole('button', { name: /Додај во кошничка/ })).toHaveCount(0)
+  await wait(3200)
+  const early = await postOrder(request, { formToken: token, items: [{ kitId: id, quantity: 1 }] })
+  expect(early.status()).toBe(409)
+  expect(await early.json()).toMatchObject({ code: 'unavailable' })
+
+  // Nobody reloads the page and nobody touches the admin.
+  await expect(card).toHaveAttribute('data-kit-state', 'available', { timeout: 30_000 })
+  await expect(card.getByRole('button', { name: /Додај во кошничка/ })).toBeVisible()
+  expect((await postOrder(request, { formToken: second, items: [{ kitId: id, quantity: 1 }] })).ok()).toBeTruthy()
+})
+
 test('concurrent orders cannot oversell the last piece', async ({ request }) => {
   const [t1, t2] = [await formToken(request), await formToken(request)]
   await wait(3200)

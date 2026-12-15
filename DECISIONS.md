@@ -287,6 +287,14 @@ Full review in `docs/QA_REPORT.md`.
 - **Sending is by hand on Viber** (copied message + opened chat), like the order messages: Viber has no free way to send automatically.
 - **Migration `order_messages` rewritten in plain SQL.** It used the Payload API, which reads with today's schema, so every new database failed on columns added later. Databases that already ran it are not affected. Rule: migrations never use the Payload API.
 
+## Kits that can't be ordered yet (2026-12-15)
+
+- **Closed-box card** (owner's choice): navy card, the taped SKLOPI box instead of the photo, orange tape for "Наскоро", paper tape for "Распродадено". The same state shows on the kit page and in the home showcase. "Most popular" is hidden on a kit that is not out yet.
+- **Release date and time** per kit (Admin → Kits → Price & stock, visible while "Coming soon" is ticked). At that moment **ordering opens by itself**; `getAvailability` compares the date on the server, so pages, the cart and the order route agree and the visitor's clock never decides. An empty date means "Coming soon" without a countdown.
+- **Sold-out kits count down to the next batch** (`nextDropDate`, now with a time), but reopen only when the owner enters new stock: a date does not prove there are boxes.
+- **At zero the page asks the server again** after a random 0.5–3 s, then every 6 s up to 10 times (clocks differ). The ticking seconds are hidden with prefers-reduced-motion; the exact date is always there as text.
+- **"Tell me when it's out"** copies a message about the kit and opens the shop's Viber chat. Nothing is stored on the site, so there is no waiting list to protect; the owner replies by hand.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

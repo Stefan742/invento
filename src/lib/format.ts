@@ -15,6 +15,12 @@ export function formatDate(iso: string, locale: Locale): string {
   }).format(new Date(iso))
 }
 
+/** Date with the time, or only the date when the time is midnight (nobody chose an hour). */
+export function formatMoment(iso: string, locale: Locale): string {
+  const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Skopje' }).format(new Date(iso))
+  return time === '00:00' ? formatDate(iso, locale) : `${formatDate(iso, locale)}, ${time}`
+}
+
 /** Only show a next-drop date that is today or in the future. */
 export function isUpcoming(iso: string | null | undefined, now: Date = new Date()): boolean {
   if (!iso) return false

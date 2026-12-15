@@ -12,6 +12,7 @@ import {
 import { revalidateTags } from '@/hooks/revalidate'
 import type { Order } from '@/payload-types'
 
+import { getAvailability } from './availability'
 import { lockKit, nextOrderNumber } from './db'
 import { sendCustomerConfirmation, sendOwnerNotification } from './email'
 import { checkStock, computeTotals, formatOrderRef, mergeLines, normalisePhone, type OrderData } from './order'
@@ -71,7 +72,7 @@ export async function createOrder(payload: Payload, data: OrderData): Promise<Cr
         req,
       })
       const title = kit.title || `#${kit.id}`
-      if (kit._status !== 'published' || kit.comingSoon || (kit.isPlaceholder && !allowPlaceholders) || line.quantity > max) {
+      if (kit._status !== 'published' || getAvailability(kit) === 'coming_soon' || (kit.isPlaceholder && !allowPlaceholders) || line.quantity > max) {
         unavailable.push(title)
         continue
       }

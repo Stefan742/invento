@@ -203,6 +203,10 @@ export interface Kit {
    */
   comingSoon?: boolean | null;
   /**
+   * Shows a countdown on the card. At that moment the kit can be ordered BY ITSELF; if you are late, move the date. Empty = "Coming soon" without a countdown. / Прикажува одбројување. Во тој момент кутијата САМА се отвора за нарачка; ако доцните, поместете го датумот. Празно = без одбројување.
+   */
+  releaseDate?: string | null;
+  /**
    * Batch size. Leave empty to not track stock. / Големина на серијата. Празно = без следење.
    */
   stockTotal?: number | null;
@@ -211,7 +215,7 @@ export interface Kit {
    */
   stockRemaining?: number | null;
   /**
-   * Optional: when the next batch is ready. / Опционално: кога е готова следната серија.
+   * Optional: when the next batch is ready. A sold-out kit then shows a countdown; it can be ordered again once you enter the new stock. / Опционално: кога е готова следната серија. Распродадена кутија покажува одбројување; повторно се порачува кога ќе ја внесете новата количина.
    */
   nextDropDate?: string | null;
   /**
@@ -803,6 +807,7 @@ export interface KitsSelect<T extends boolean = true> {
   galleryInterval?: T;
   priceMKD?: T;
   comingSoon?: T;
+  releaseDate?: T;
   stockTotal?: T;
   stockRemaining?: T;
   nextDropDate?: T;

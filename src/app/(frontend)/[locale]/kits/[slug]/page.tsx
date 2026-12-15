@@ -8,6 +8,7 @@ import { Lightbox, type LightboxPhoto } from '@/components/gallery/Lightbox'
 import { Illustration } from '@/components/illustrations/Illustration'
 import { KitCard } from '@/components/kits/KitCard'
 import { KitAvailability, KitChips, KitPrice } from '@/components/kits/KitMeta'
+import { NotYetPanel, TellMe } from '@/components/kits/NotYet'
 import { ExternalButton, Ribbon } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { getAvailability } from '@/lib/availability'
@@ -104,7 +105,7 @@ export default async function KitPage({ params }: Props) {
     <main id="main" className="bg-paper text-navy">
       <div className="container-x grid gap-10 py-10 sm:py-16 lg:grid-cols-2 lg:gap-16">
         <div className="relative">
-          {kit.featured ? <Ribbon>{tc('mostPopular')}</Ribbon> : null}
+          {kit.featured && availability !== 'coming_soon' ? <Ribbon>{tc('mostPopular')}</Ribbon> : null}
           {photos.length ? (
             <Lightbox
               photos={photos}
@@ -142,7 +143,7 @@ export default async function KitPage({ params }: Props) {
           <h1 className="display text-[clamp(3rem,9vw,6.5rem)]">{kit.title}</h1>
           {kit.shortDescription ? <p className="text-xl font-medium">{kit.shortDescription}</p> : null}
           <KitPrice kit={kit} locale={locale} className="text-3xl" />
-          <KitAvailability kit={kit} locale={locale} />
+          {availability === 'available' ? <KitAvailability kit={kit} locale={locale} /> : <NotYetPanel kit={kit} locale={locale} />}
 
           <div className="bg-yellow border-navy rounded-2xl border-[3px] p-5 shadow-[5px_5px_0_0_var(--color-navy)]">
             <AddToCart
@@ -151,7 +152,11 @@ export default async function KitPage({ params }: Props) {
               orderable={availability === 'available'}
               blockedMessage={t('notOrderable')}
             />
-            {!ordersOpen || availability !== 'available' ? (
+            {availability !== 'available' && c.viber ? (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <TellMe kit={kit} locale={locale} />
+              </div>
+            ) : !ordersOpen || availability !== 'available' ? (
               <div className="mt-4 flex flex-wrap gap-3">
                 <ExternalButton href={c.viber} variant="paper" disabledLabel={tc('contactSoon')}>
                   {tc('viberCta')}
