@@ -98,10 +98,10 @@ describe('totals', () => {
 })
 
 describe('reference', () => {
-  it('is INV- plus at least four digits', () => {
-    expect(formatOrderRef(1)).toBe('INV-0001')
-    expect(formatOrderRef(42)).toBe('INV-0042')
-    expect(formatOrderRef(12345)).toBe('INV-12345')
+  it('is SKL- plus at least four digits', () => {
+    expect(formatOrderRef(1)).toBe('SKL-0001')
+    expect(formatOrderRef(42)).toBe('SKL-0042')
+    expect(formatOrderRef(12345)).toBe('SKL-12345')
   })
 })
 
@@ -141,8 +141,8 @@ describe('stock', () => {
 
 describe('summary text', () => {
   it('contains the ref and lines, no personal data', () => {
-    const s = orderSummaryText('INV-0007', [{ title: 'Мини катапулта', quantity: 2 }], { order: 'Нарачка' })
-    expect(s).toBe('Нарачка INV-0007\n• Мини катапулта × 2')
+    const s = orderSummaryText('SKL-0007', [{ title: 'Мини катапулта', quantity: 2 }], { order: 'Нарачка' })
+    expect(s).toBe('Нарачка SKL-0007\n• Мини катапулта × 2')
   })
 })
 

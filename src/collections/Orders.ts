@@ -62,7 +62,7 @@ export const Orders: CollectionConfig = {
           type: 'text',
           unique: true,
           index: true,
-          admin: { readOnly: true, width: '50%', description: 'e.g. INV-0007' },
+          admin: { readOnly: true, width: '50%', description: 'e.g. SKL-0007' },
         },
         {
           name: 'status',

@@ -103,7 +103,7 @@ for (const locale of ['mk', 'en'] as const) {
 
     await expect(page).toHaveURL(new RegExp(`/${locale}/order/[A-Za-z0-9_-]{20,}$`))
     const ref = await page.locator('[data-order-ref]').innerText()
-    expect(ref).toMatch(/^INV-\d{4,}$/)
+    expect(ref).toMatch(/^SKL-\d{4,}$/)
     // No personal data on the success page.
     await expect(page.locator('main')).not.toContainText(phone)
     await expect(page.locator('main')).not.toContainText('E2E 1')

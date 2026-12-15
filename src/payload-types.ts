@@ -364,7 +364,7 @@ export interface Media {
 export interface Order {
   id: number;
   /**
-   * e.g. INV-0007
+   * e.g. SKL-0007
    */
   ref?: string | null;
   /**

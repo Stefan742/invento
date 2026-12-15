@@ -13,7 +13,7 @@ The business sells through Instagram/Viber today. The website turns that into a 
    - Spam protection: honeypot field, minimum time-to-submit, per-IP rate limit (e.g. 5 requests / 10 min), optional Cloudflare Turnstile when keys are present.
 4. On submit, the server validates (zod, same schema as client) and creates the order **inside a database transaction**.
 5. Redirect to **`/order/[publicToken]`** (success):
-   - Shows the **order reference** (e.g. INV-0007) and a non-personal summary (items, quantities). No name, phone or address on this page.
+   - Shows the **order reference** (e.g. SKL-0007) and a non-personal summary (items, quantities). No name, phone or address on this page.
    - Owner-written "what happens next" text from settings.
    - Big **Viber button** with the number from settings, plus **"Copy order summary"** (so the customer can paste it into Viber) and an Instagram fallback. Verify how Viber deep links behave on iOS/Android/desktop and use the most reliable approach; do not promise pre-filled messages if unsupported.
 6. If the customer gave an email, send a plain confirmation email (mk/en by locale).
@@ -49,7 +49,7 @@ The owner flips this in one click in the admin.
 
 ## Order reference
 
-Sequential, human-friendly `INV-0001` generated atomically (database sequence or counter inside the transaction). The success URL uses the **separate random `publicToken`** so references cannot be guessed to view other orders.
+Sequential, human-friendly `SKL-0001` generated atomically (database sequence or counter inside the transaction). The success URL uses the **separate random `publicToken`** so references cannot be guessed to view other orders.
 
 ## Security and privacy
 

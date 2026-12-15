@@ -125,7 +125,7 @@ export function mergeLines(items: { kitId: number; quantity: number }[]) {
 }
 
 export function formatOrderRef(n: number): string {
-  return `INV-${String(n).padStart(4, '0')}`
+  return `SKL-${String(n).padStart(4, '0')}`
 }
 
 export type StockCheck = { ok: true; remainingAfter: number | null } | { ok: false; reason: 'sold_out' | 'insufficient' }

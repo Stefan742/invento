@@ -70,7 +70,7 @@ All pages render on request from data in a tagged cache (`src/lib/data.ts`). Eve
 ## How an order works
 
 1. Cart (browser only: kit ids + quantities) → `/order` form → `POST /api/order`.
-2. The route validates with the same Zod schema as the form and runs the anti-spam checks. Then, in **one transaction**, it locks each kit row, checks and decrements stock, takes the next `INV-` number from a PostgreSQL sequence, and creates the order.
+2. The route validates with the same Zod schema as the form and runs the anti-spam checks. Then, in **one transaction**, it locks each kit row, checks and decrements stock, takes the next `SKL-` number from a PostgreSQL sequence, and creates the order.
 3. After commit: public stock is refreshed, the owner gets an email, and the customer gets one if they gave an email.
 4. The customer lands on `/order/<random token>`: reference, items, "Open Viber" and "Copy order summary". No personal data on that page.
 5. In the admin the owner moves the status `new → confirmed → in production → shipped → delivered`, or `cancelled` (puts stock back, once). Orders export to CSV and can be anonymised on request.

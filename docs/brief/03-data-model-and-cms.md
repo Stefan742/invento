@@ -28,7 +28,7 @@ Goal: the owner runs the whole site from the admin, in a friendly way, with no c
 - **Derived `availability`** (computed, not stored by hand): `coming_soon` if `comingSoon`; `sold_out` if `stockTotal` is set and `stockRemaining <= 0`; otherwise `available`. Kits with no `stockTotal` are treated as available with no stock bar.
 
 ### Orders (admin read/write; public cannot read or write)
-- `ref` human reference, sequential, e.g. `INV-0001` (atomic counter, never reused)
+- `ref` human reference, sequential, e.g. `SKL-0001` (atomic counter, never reused)
 - `publicToken` random unguessable string used for the success URL
 - `status`: `new` | `confirmed` | `in_production` | `shipped` | `delivered` | `cancelled`
 - `customerName`, `phone`, `email` (optional), `city`, `address`, `notes`, `preferredContact` (`viber` default | `phone` | `email`), `locale`

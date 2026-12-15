@@ -20,7 +20,7 @@ describe('order messages', () => {
   })
 
   const order = {
-    ref: 'INV-0012',
+    ref: 'SKL-0012',
     customerName: 'Ана Петровска',
     city: 'Скопје',
     address: 'Партизанска 1',
@@ -32,7 +32,7 @@ describe('order messages', () => {
   it('fills the placeholders', () => {
     const t = renderOrderMessage(DEFAULT_ORDER_MESSAGES.mk.confirmed, order)
     expect(t).toContain('Здраво Ана!')
-    expect(t).toContain('INV-0012 е примена')
+    expect(t).toContain('SKL-0012 е примена')
     expect(t).toContain('• Мини катапулта × 2')
     expect(t).toMatch(/Плаќате 1.?200 ден\. при достава/)
     expect(renderOrderMessage(DEFAULT_ORDER_MESSAGES.mk.shipped, order)).toContain('на пат до Скопје, Партизанска 1.')
@@ -47,6 +47,6 @@ describe('order messages', () => {
   })
 
   it('reads well without a name and keeps unknown placeholders', () => {
-    expect(renderOrderMessage('Здраво {name}! {ref} {other}', { ref: 'INV-1' })).toBe('Здраво! INV-1 {other}')
+    expect(renderOrderMessage('Здраво {name}! {ref} {other}', { ref: 'SKL-1' })).toBe('Здраво! SKL-1 {other}')
   })
 })
