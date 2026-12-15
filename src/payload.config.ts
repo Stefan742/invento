@@ -7,6 +7,8 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { BuildEntries } from './collections/BuildEntries'
+import { BuildPhotos } from './collections/BuildPhotos'
 import { Builds } from './collections/Builds'
 import { FAQs } from './collections/FAQs'
 import { ContactMessages } from './collections/ContactMessages'
@@ -54,7 +56,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
   },
   // Collection order defines the order inside each admin nav group.
-  collections: [Kits, Orders, ContactMessages, Pages, FAQs, Testimonials, Builds, Media, Users],
+  collections: [Kits, Orders, ContactMessages, Pages, FAQs, Testimonials, Builds, Media, BuildEntries, BuildPhotos, Users],
   globals: [HomePage, SiteSettings, InstagramStudio],
   localization: {
     locales: [
@@ -88,7 +90,8 @@ export default buildConfig({
     s3Storage({
       enabled: Boolean(process.env.S3_BUCKET),
       alwaysInsertFields: true, // same DB schema with and without the plugin (dev = prod migrations)
-      collections: { media: true },
+      // Family photos get their own folder, so the public `media` route can never serve them.
+      collections: { media: true, 'build-photos': { prefix: 'build-photos' } },
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT || undefined,

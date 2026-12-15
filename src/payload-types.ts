@@ -75,6 +75,8 @@ export interface Config {
     testimonials: Testimonial;
     builds: Build;
     media: Media;
+    'build-entries': BuildEntry;
+    'build-photos': BuildPhoto;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +93,8 @@ export interface Config {
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     builds: BuildsSelect<false> | BuildsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'build-entries': BuildEntriesSelect<false> | BuildEntriesSelect<true>;
+    'build-photos': BuildPhotosSelect<false> | BuildPhotosSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -562,6 +566,88 @@ export interface Build {
   createdAt: string;
 }
 /**
+ * Photos parents send. 1. Check the photo and set the status to Approved. 2. Choose a medal if it deserves one. 3. Save, then press “Send diploma on Viber”. Deleting an entry also deletes its photo. / Фотографии од родителите. 1. Одобрете. 2. Изберете медал. 3. Зачувајте и пратете диплома.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "build-entries".
+ */
+export interface BuildEntry {
+  id: number;
+  /**
+   * Private until you approve. Prefer photos without the child’s face. / Приватна додека не ја одобрите. Подобро без лице на дете.
+   */
+  photo: number | BuildPhoto;
+  /**
+   * First name only. On the page and the diploma. / Само име.
+   */
+  childName: string;
+  age: number;
+  diplomaTitle: 'mal' | 'mala';
+  /**
+   * Optional, shown on the page. / Опционално.
+   */
+  buildTitle?: string | null;
+  kit?: (number | null) | Kit;
+  contactMethod: 'viber' | 'email';
+  contact: string;
+  consentConfirmed?: boolean | null;
+  /**
+   * If not ticked, do not post it on social media. / Ако не е означено, не објавувајте на социјални мрежи.
+   */
+  consentSocial?: boolean | null;
+  consentAt?: string | null;
+  locale?: ('mk' | 'en') | null;
+  /**
+   * Approved = on the page, and the diploma link works. / Одобрена = на страницата.
+   */
+  status: 'waiting' | 'approved' | 'rejected';
+  /**
+   * Optional. Shown on the photo and the diploma. / Опционално.
+   */
+  medal?: ('gold' | 'silver' | 'bronze' | 'creative' | 'neat' | 'idea') | null;
+  /**
+   * Pick the month it won. One winner per month; the latest is at the top of the page. / Еден победник месечно.
+   */
+  winnerMonth?: string | null;
+  diplomaSent?: boolean | null;
+  approvedAt?: string | null;
+  diplomaToken?: string | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "build-photos".
+ */
+export interface BuildPhoto {
+  id: number;
+  approved?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -647,6 +733,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'build-entries';
+        value: number | BuildEntry;
+      } | null)
+    | ({
+        relationTo: 'build-photos';
+        value: number | BuildPhoto;
       } | null)
     | ({
         relationTo: 'users';
@@ -926,6 +1020,67 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "build-entries_select".
+ */
+export interface BuildEntriesSelect<T extends boolean = true> {
+  photo?: T;
+  childName?: T;
+  age?: T;
+  diplomaTitle?: T;
+  buildTitle?: T;
+  kit?: T;
+  contactMethod?: T;
+  contact?: T;
+  consentConfirmed?: T;
+  consentSocial?: T;
+  consentAt?: T;
+  locale?: T;
+  status?: T;
+  medal?: T;
+  winnerMonth?: T;
+  diplomaSent?: T;
+  approvedAt?: T;
+  diplomaToken?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "build-photos_select".
+ */
+export interface BuildPhotosSelect<T extends boolean = true> {
+  approved?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -1081,6 +1236,14 @@ export interface SiteSetting {
     delivered?: string | null;
   };
   /**
+   * Untick to hide the form; the page stays. / Исклучете за да се скрие формата.
+   */
+  hallOpen?: boolean | null;
+  /**
+   * What “Send diploma on Viber” copies. Placeholders: {name} {medal} {link}. Empty = the standard text. / Пораката што се копира. Празно = стандарден текст.
+   */
+  diplomaMessage?: string | null;
+  /**
    * International format, e.g. +38970123456.
    */
   viberNumber?: string | null;
@@ -1192,6 +1355,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         shipped?: T;
         delivered?: T;
       };
+  hallOpen?: T;
+  diplomaMessage?: T;
   viberNumber?: T;
   phoneDisplay?: T;
   email?: T;

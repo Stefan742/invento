@@ -88,6 +88,16 @@ All copy below is a **draft** written for you to approve or rewrite. It makes no
 - [ ] **Testimonials:** only real words from real customers, with permission. The section stays hidden until at least one real, published testimonial exists.
 - [ ] **Customer builds:** only with parent consent; prefer hands and the build, no children's faces or full names.
 
+## Hall of Fame (children's photos)
+
+- [ ] **Before inviting real families:** have someone who knows Macedonian data-protection rules check the form's consent text and the privacy text below.
+- [ ] Add this to Admin → Pages → Privacy (the live page is yours, so it was not changed):
+  - mk: „Сала на славните. Кога родител испраќа градба: фотографија, име и возраст на детето и контакт од родителот (Viber или е-пошта). По одобрување ги објавуваме само фотографијата, името и возраста, и само со согласност од родителот. Контактот го користиме само за дипломата. Фотографијата и податоците ги бришеме кога ќе побарате.“
+  - en: "Hall of Fame. When a parent sends a build: a photo, the child's first name and age, and the parent's contact (Viber or email). After approval we publish only the photo, first name and age, and only with the parent's consent. The contact is used only for the diploma. We delete the photo and details whenever you ask."
+- [ ] Decide how long to keep entries you reject, and delete them (deleting an entry also deletes its photo).
+- [ ] New builds arrive in Admin → Hall of Fame with the status Waiting. The site does not notify you yet (same open question as for orders), so look there regularly.
+- [ ] Until it is checked you can close the form: Admin → Site settings → Hall of Fame.
+
 ## Brand assets
 
 - [ ] Drop the real logo, brand image, packaging and kit photos into `brand/` (see `ASSETS_NEEDED.md`).

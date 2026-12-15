@@ -145,6 +145,7 @@ export async function BuildsGallery({
   const t = await getTranslations({ locale, namespace: 'common' })
   const th = await getTranslations({ locale, namespace: 'home' })
   const tg = await getTranslations({ locale, namespace: 'gallery' })
+  const thall = await getTranslations({ locale, namespace: 'hall' })
   const c = contactLinks(settings)
   const photos = buildPhotos(builds.slice(0, 9), (name) => tg('builtBy', { name }))
   const slots = driftLayout(Math.max(photos.length, 6))
@@ -200,9 +201,12 @@ export async function BuildsGallery({
             ))}
           </ul>
         )}
-        <div className="mt-12 text-center">
+        <div className="mt-12 flex flex-wrap justify-center gap-4">
           <ButtonLink href="/gallery" variant="navy">
             {tg('title')} →
+          </ButtonLink>
+          <ButtonLink href="/hall-of-fame" variant="orange">
+            {thall('send')}
           </ButtonLink>
         </div>
       </div>

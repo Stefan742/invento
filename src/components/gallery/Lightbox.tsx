@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
 export type LightboxPhoto = {
   id: string
@@ -15,6 +15,8 @@ export type LightboxPhoto = {
   caption?: string | null
   credit?: string | null
   isPlaceholder?: boolean | null
+  /** Served as is, never copied into the image optimizer's cache (family photos, so a removal is quick). */
+  unoptimized?: boolean
 }
 
 type Labels = {
@@ -57,6 +59,7 @@ export function Lightbox({
   listClassName,
   itemStyles,
   itemData,
+  itemExtras,
   slider,
 }: {
   photos: LightboxPhoto[]
@@ -67,6 +70,8 @@ export function Lightbox({
   itemStyles?: CSSProperties[]
   /** Optional per-item drift speed (home gallery parallax, M4). */
   itemData?: string[]
+  /** Shown under each photo (Hall of Fame: name, medal). */
+  itemExtras?: ReactNode[]
   /** Kit page: one photo per view, optional arrows / dots and automatic advance. */
   slider?: Slider
 }) {
@@ -178,14 +183,15 @@ export function Lightbox({
             >
               {variant === 'taped' ? (
                 <span className="tape bg-paper border-navy relative block rounded-md border-[3px] p-2 pb-8 shadow-[5px_5px_0_0_var(--color-navy)]">
-                  <Image src={p.thumbSrc} alt={p.alt} width={p.thumbWidth} height={p.thumbHeight} sizes="(min-width: 1024px) 18rem, 45vw" className="aspect-square w-full rounded object-cover" />
+                  <Image src={p.thumbSrc} alt={p.alt} width={p.thumbWidth} height={p.thumbHeight} unoptimized={p.unoptimized} sizes="(min-width: 1024px) 18rem, 45vw" className="aspect-square w-full rounded object-cover" />
                 </span>
               ) : (
                 <span className="border-navy block overflow-hidden rounded-2xl border-[3px] shadow-[5px_5px_0_0_var(--color-navy)]">
-                  <Image src={p.thumbSrc} alt={p.alt} width={p.thumbWidth} height={p.thumbHeight} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-500 hover:scale-105" />
+                  <Image src={p.thumbSrc} alt={p.alt} width={p.thumbWidth} height={p.thumbHeight} unoptimized={p.unoptimized} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-500 hover:scale-105" />
                 </span>
               )}
             </a>
+            {itemExtras?.[i]}
           </li>
         ))}
     </ul>
@@ -255,6 +261,7 @@ export function Lightbox({
                 width={current.width}
                 height={current.height}
                 sizes="90vw"
+                unoptimized={current.unoptimized}
                 className="border-paper max-h-[75dvh] w-auto rounded-xl border-[3px] object-contain"
               />
               <figcaption className="text-center">

@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from '@/i18n/navigation'
 
-type Item = { href: string | { pathname: string; hash?: string }; label: string }
+type Item = { href: string | { pathname: string; hash?: string }; label: string; wideOnly?: boolean }
 
 /** Desktop nav: chunky display links that pop up like stickers on hover; the current section is orange.
  * Text follows the header's colour (paper on the navy bar, navy on the pill). */
@@ -14,7 +14,7 @@ export function NavLinks({ items }: { items: Item[] }) {
         const path = typeof item.href === 'string' ? item.href : null
         const current = path !== null && (pathname === path || pathname.startsWith(`${path}/`))
         return (
-          <li key={item.label}>
+          <li key={item.label} className={item.wideOnly ? 'hidden xl:block' : undefined}>
             <Link
               href={item.href}
               aria-current={current ? 'page' : undefined}

@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
  * with reduced motion, plus a keyboard pass through the main interactions.
  */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-const PAGES = ['', '/kits', '/kits/mini-catapult', '/gallery', '/faq', '/contact', '/about', '/shipping', '/returns', '/privacy', '/terms', '/order', '/no-such-page']
+const PAGES = ['', '/kits', '/kits/mini-catapult', '/gallery', '/hall-of-fame', '/faq', '/contact', '/about', '/shipping', '/returns', '/privacy', '/terms', '/order', '/no-such-page']
 
 async function seriousViolations(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(TAGS).analyze()

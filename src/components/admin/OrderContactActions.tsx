@@ -15,20 +15,7 @@ import {
   type MessageStage,
 } from '@/lib/confirm'
 
-async function copy(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    ta.remove()
-  }
-}
+import { copyText } from './copy-text'
 
 type Templates = Partial<Record<MessageStage, string | null>>
 
@@ -113,7 +100,7 @@ export function OrderContactActions() {
             style={{ margin: 0 }}
             disabled={!message}
             onClick={async () => {
-              await copy(message)
+              await copyText(message)
               flash('Message copied. In the Viber chat that opened, paste it and send. / Пораката е копирана: залепете ја во Viber и испратете.')
               window.location.href = viber
             }}
@@ -127,7 +114,7 @@ export function OrderContactActions() {
           style={{ margin: 0 }}
           disabled={!message}
           onClick={async () => {
-            await copy(message)
+            await copyText(message)
             flash('Message copied. / Пораката е копирана.')
           }}
         >

@@ -276,6 +276,17 @@ Full review in `docs/QA_REPORT.md`.
 - **Static box is now the closed one** (server HTML and reduced motion); the parts start hidden and only appear when the phone scroll opens the box.
 - **Intro hand-off fixed:** the box landed off-centre (147 px high on desktop) because the drop squash left `transformOrigin` at the bottom edge; it now scales from the centre, is measured when the flight starts, and the hero box stays hidden until the two line up exactly (checked: 0 px offset at 1440, 1024 and 390 wide).
 
+## Hall of Fame and diplomas (2026-12-15)
+
+- **No login.** A parent sends a photo, the child's first name and age, and a Viber number or email. Accounts for children would mean passwords and far more personal data for no benefit. The diploma has a private link with a random 192-bit token instead.
+- **Every approved build gets a diploma;** medals (gold, silver, bronze, most creative, neatest, best idea) are extra. One Build of the month per month, checked by a hook.
+- **Nothing is public before approval,** and approval is refused without the parent's consent. The page receives only first name, age, build, box and medal; the contact never leaves the admin. Instagram/Facebook consent is a separate, optional tick.
+- **Photos are in their own collection (`build-photos`),** readable by others only while the entry is approved. They are re-encoded on arrival (removes GPS and phone data), get random file names, skip the image optimizer's cache and are cached for at most 5 minutes, so a removal is quick. Deleting the entry deletes the files.
+- **They are stored under `media/build-photos`** because Railway gives one volume. Payload serves any path inside a collection's folder when its read access is plain `true`, so `media` now answers only for files it has a record of (tested in `hall.spec.ts`).
+- **The PDF is drawn with pdfkit, all text as outlines** (fontkit and the site's own fonts): no font problems on any phone or printer, about 20 KB, created on request and never stored. fontkit is pinned to 3.0.0.
+- **Sending is by hand on Viber** (copied message + opened chat), like the order messages: Viber has no free way to send automatically.
+- **Migration `order_messages` rewritten in plain SQL.** It used the Payload API, which reads with today's schema, so every new database failed on columns added later. Databases that already ran it are not affected. Rule: migrations never use the Payload API.
+
 ## Box 01: mini catapult (product files, 2026-11-26)
 
 - **One model, all files.** `kits/catapult/src/geometry.mjs` holds every measurement. The laser files, the woodworker spec, the guide's isometric pictures and the parts drawings are generated from it (`pnpm kit:catapult`), so they cannot drift apart. PDFs are printed from HTML with the Playwright Chromium already used for tests, in the site's fonts and colours.

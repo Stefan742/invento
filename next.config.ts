@@ -29,6 +29,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The diploma PDF: plain Node packages, loaded from node_modules at runtime.
+  serverExternalPackages: ['pdfkit', 'fontkit'],
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/art/**' }],

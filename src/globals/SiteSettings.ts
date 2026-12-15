@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { anyone, isAdmin, isAdminField } from '../access'
 import { revalidateGlobal } from '../hooks/revalidate'
 import { MESSAGE_STAGES, PLACEHOLDERS, STAGE_LABELS } from '../lib/confirm'
+import { DEFAULT_DIPLOMA_MESSAGE, DIPLOMA_PLACEHOLDERS } from '../lib/hall'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -90,6 +91,29 @@ export const SiteSettings: GlobalConfig = {
                 label: STAGE_LABELS[stage],
                 admin: { rows: 4 },
               })),
+            },
+          ],
+        },
+        {
+          label: 'Hall of Fame',
+          fields: [
+            {
+              name: 'hallOpen',
+              type: 'checkbox',
+              defaultValue: true,
+              label: 'Families can send builds / Примаме градби',
+              admin: { description: 'Untick to hide the form; the page stays. / Исклучете за да се скрие формата.' },
+            },
+            {
+              name: 'diplomaMessage',
+              type: 'textarea',
+              localized: true,
+              label: 'Diploma message / Порака со дипломата',
+              admin: {
+                rows: 5,
+                placeholder: DEFAULT_DIPLOMA_MESSAGE.mk,
+                description: `What “Send diploma on Viber” copies. Placeholders: ${DIPLOMA_PLACEHOLDERS}. Empty = the standard text. / Пораката што се копира. Празно = стандарден текст.`,
+              },
             },
           ],
         },

@@ -38,6 +38,7 @@
     "@payloadcms/ui": "3.94.2",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
+    "fontkit": "3.0.0",
     "graphql": "^16.8.1",
     "gsap": "3.15.1",
     "lenis": "1.3.28",
@@ -47,6 +48,7 @@
     "next": "16.4.6",
     "next-intl": "^4.16.2",
     "payload": "3.94.2",
+    "pdfkit": "0.21.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "react-hook-form": "^7.92.0",
@@ -62,6 +64,7 @@
     "@testing-library/react": "16.3.0",
     "@types/matter-js": "^0.20.2",
     "@types/node": "22.19.9",
+    "@types/pdfkit": "0.17.7",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "4.5.2",
@@ -89,7 +92,8 @@
       "@swc/core"
     ],
     "overrides": {
-      "happy-dom": "^21.0.4"
+      "happy-dom": "^21.0.4",
+      "fontkit": "3.0.0"
     }
   },
   "private": true

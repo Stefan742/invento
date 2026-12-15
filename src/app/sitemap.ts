@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/kits', priority: 0.9 },
     ...kits.map((k) => ({ path: `/kits/${k.slug}`, lastModified: k.updatedAt, priority: 0.8 })),
     { path: '/gallery', priority: 0.6 },
+    { path: '/hall-of-fame', priority: 0.6 },
     { path: '/faq', priority: 0.6 },
     { path: '/contact', priority: 0.5 },
     ...pages.map((p) => ({ path: `/${p!.slug}`, lastModified: p!.updatedAt, priority: 0.3 })),

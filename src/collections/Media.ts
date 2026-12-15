@@ -15,7 +15,9 @@ export const Media: CollectionConfig = {
     defaultColumns: ['filename', 'alt', 'updatedAt'],
   },
   access: {
-    read: anyone,
+    // Files are served only if an image with that name exists here: without this, the public file
+    // route would also serve /media/build-photos/… (family photos waiting for approval).
+    read: (args) => (args.isReadingStaticFile ? { id: { exists: true } } : anyone(args)),
     create: isAdmin,
     update: isAdmin,
     delete: isAdmin,

@@ -12,6 +12,7 @@ import type {
 export type CacheTag =
   | 'kits'
   | 'builds'
+  | 'build-entries'
   | 'testimonials'
   | 'faqs'
   | 'pages'

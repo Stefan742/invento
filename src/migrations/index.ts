@@ -6,6 +6,7 @@ import * as migration_20261209_204635_sklopi_brand from './20261209_204635_sklop
 import * as migration_20261210_232822_order_messages from './20261210_232822_order_messages';
 import * as migration_20261210_235411_instagram_studio from './20261210_235411_instagram_studio';
 import * as migration_20261214_174643_kit_gallery_options from './20261214_174643_kit_gallery_options';
+import * as migration_20261215_174152_hall_of_fame from './20261215_174152_hall_of_fame';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261214_174643_kit_gallery_options.up,
     down: migration_20261214_174643_kit_gallery_options.down,
-    name: '20261214_174643_kit_gallery_options'
+    name: '20261214_174643_kit_gallery_options',
+  },
+  {
+    up: migration_20261215_174152_hall_of_fame.up,
+    down: migration_20261215_174152_hall_of_fame.down,
+    name: '20261215_174152_hall_of_fame'
   },
 ];

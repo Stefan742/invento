@@ -38,7 +38,7 @@ test.describe('locale routing', () => {
 
 test.describe('static site', () => {
   for (const locale of ['mk', 'en']) {
-    for (const path of ['', '/kits', '/kits/mini-catapult', '/gallery', '/faq', '/contact', '/about', '/shipping', '/returns', '/privacy', '/terms']) {
+    for (const path of ['', '/kits', '/kits/mini-catapult', '/gallery', '/hall-of-fame', '/faq', '/contact', '/about', '/shipping', '/returns', '/privacy', '/terms']) {
       test(`${locale}${path || '/'} renders with one h1`, async ({ page }) => {
         const res = await page.goto(`/${locale}${path}`)
         expect(res?.status()).toBe(200)

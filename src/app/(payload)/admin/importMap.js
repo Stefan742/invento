@@ -23,6 +23,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { OrderContactActions as OrderContactActions_e1c5570f53c73b8594ad80f8fafa6ad2 } from '../../../components/admin/OrderContactActions'
 import { OrdersExportLink as OrdersExportLink_baaf9db9e397e8f2e6439cc84aa333c8 } from '../../../components/admin/OrdersExportLink'
+import { DiplomaActions as DiplomaActions_481090a18b7be78bfe392ec21059b79a } from '../../../components/admin/DiplomaActions'
 import { StudioNavLink as StudioNavLink_51bb9884ee5dc76451ae8dea8a1cbaaf } from '../../../components/admin/studio/StudioNavLink'
 import { StudioView as StudioView_5eb47139d9b93d9cbcba8ce5650028ff } from '../../../components/admin/studio/StudioView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -55,6 +56,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/OrderContactActions#OrderContactActions": OrderContactActions_e1c5570f53c73b8594ad80f8fafa6ad2,
   "/components/admin/OrdersExportLink#OrdersExportLink": OrdersExportLink_baaf9db9e397e8f2e6439cc84aa333c8,
+  "/components/admin/DiplomaActions#DiplomaActions": DiplomaActions_481090a18b7be78bfe392ec21059b79a,
   "/components/admin/studio/StudioNavLink#StudioNavLink": StudioNavLink_51bb9884ee5dc76451ae8dea8a1cbaaf,
   "/components/admin/studio/StudioView#StudioView": StudioView_5eb47139d9b93d9cbcba8ce5650028ff,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,

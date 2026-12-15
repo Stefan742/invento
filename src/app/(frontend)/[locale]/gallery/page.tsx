@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Lightbox } from '@/components/gallery/Lightbox'
 import { buildPhotos } from '@/components/gallery/photos'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ButtonLink } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { getBuilds } from '@/lib/data'
 import { buildMetadata } from '@/lib/seo'
@@ -22,6 +23,7 @@ export default async function GalleryPage({ params }: Props) {
   setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: 'gallery' })
   const tc = await getTranslations({ locale, namespace: 'common' })
+  const th = await getTranslations({ locale, namespace: 'hall' })
   const builds = await getBuilds(locale)
   const photos = buildPhotos(builds, (name) => t('builtBy', { name }))
 
@@ -45,6 +47,11 @@ export default async function GalleryPage({ params }: Props) {
           ) : (
             <p className="text-xl font-semibold">{t('empty')}</p>
           )}
+          <div className="mt-14 text-center">
+            <ButtonLink href="/hall-of-fame" variant="orange" className="text-lg">
+              {th('fromGallery')}
+            </ButtonLink>
+          </div>
         </div>
       </section>
     </main>

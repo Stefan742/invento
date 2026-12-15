@@ -15,6 +15,8 @@ export async function navItems(locale: Locale) {
     { href: '/kits', label: t('kits') },
     { href: { pathname: '/', hash: 'how-it-works' }, label: t('howItWorks') },
     { href: '/gallery', label: t('gallery') },
+    // The bar has no room for a sixth link at lg; the mobile menu and footer always show it.
+    { href: '/hall-of-fame', label: t('hall'), wideOnly: true },
     { href: '/faq', label: t('faq') },
     { href: '/contact', label: t('contact') },
   ]
