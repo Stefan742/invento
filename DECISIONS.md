@@ -252,6 +252,14 @@ Full review in `docs/QA_REPORT.md`.
 - **Browsers:** PNG works everywhere; MP4 needs WebCodecs H.264 (Chrome or Edge on a computer). The studio checks first and says so otherwise.
 - **No invented content:** default texts are generic; the review template says to use real words only; the giveaway caption leaves the prize and date for the owner.
 
+### More templates (2026-12-30)
+
+- Eight more in `studio/more.ts`: reels "Погоди што градиме!", "Како работи?" (the car) and a countdown; posts "Градба на месецот", "Дали знаеше?" and "Најди го Склопи"; stories "Точно или неточно?" and "Нова диплома!". A gears loop was mocked up and declined by the owner.
+- **The car and the catapult are the real ones,** drawn from the measurements in `kits/*/src/geometry.mjs` (`studio/kit-art.ts`). In the car reel the wheels turn exactly as far as the ground moves, and the band winds onto the hub the way the real one does.
+- **Children's builds appear only if the entry is approved and the parent ticked Instagram/Facebook.** The filter is in the server query, so no other child ever reaches the page; the contact is not read.
+- The countdown uses the box's release date, in whole days in Macedonia, as of the day the video is made.
+- Macedonian month names are written out: some browsers do not know mk-MK and answered in English.
+
 ## Kraft box and a calmer phone hero (2026-12-11)
 
 - **Box redrawn from the owner's design:** kraft cardboard walls and flaps, orange tape, Склопи printed subtly on the side (darker kraft outline, like a stamp) instead of the gear. Only colours and the side print changed: `BOX` geometry, `flapShapes` and every animation are untouched (checked frame by frame: preloader, hand-off, scroll open, dive).

@@ -3,9 +3,12 @@ import { Gutter } from '@payloadcms/ui'
 import type { AdminViewServerProps } from 'payload'
 
 import { isAdminUser } from '@/access'
-import type { Media } from '@/payload-types'
+import { monthKey } from '@/lib/hall'
+import type { BuildPhoto, Media } from '@/payload-types'
 
-import { Studio, type StudioKit } from './Studio'
+import { Studio, type StudioBuild, type StudioKit } from './Studio'
+
+const now = () => Date.now()
 
 /** Admin → Instagram studio (/admin/studio). Admins only. */
 export async function StudioView({ initPageResult, params, searchParams }: AdminViewServerProps) {
@@ -19,7 +22,7 @@ export async function StudioView({ initPageResult, params, searchParams }: Admin
     <p>Only admins can use the studio. / Само за администратори.</p>
   ) : (
     await (async () => {
-      const [kits, settings, saved] = await Promise.all([
+      const [kits, settings, saved, entries] = await Promise.all([
         payload.find({
           collection: 'kits',
           locale: 'mk',
@@ -32,6 +35,18 @@ export async function StudioView({ initPageResult, params, searchParams }: Admin
         }),
         payload.findGlobal({ slug: 'site-settings', locale: 'mk', depth: 0, req }),
         payload.findGlobal({ slug: 'instagram-studio', depth: 0, req }),
+        // Only builds the parent allowed on Instagram and Facebook. The contact is never read.
+        payload.find({
+          collection: 'build-entries',
+          locale: 'mk',
+          fallbackLocale: 'en',
+          depth: 1,
+          limit: 24,
+          where: { and: [{ status: { equals: 'approved' } }, { consentConfirmed: { equals: true } }, { consentSocial: { equals: true } }] },
+          select: { childName: true, age: true, diplomaTitle: true, buildTitle: true, kit: true, medal: true, winnerMonth: true, photo: true },
+          sort: '-approvedAt',
+          req,
+        }),
       ])
       const studioKits: StudioKit[] = kits.docs.map((k) => {
         const img = typeof k.heroImage === 'object' ? (k.heroImage as Media | null) : null
@@ -46,11 +61,23 @@ export async function StudioView({ initPageResult, params, searchParams }: Admin
           ageMax: k.ageMax ?? null,
           buildTimeMinutes: k.buildTimeMinutes ?? null,
           shortDescription: k.shortDescription ?? '',
+          releaseDate: k.comingSoon ? (k.releaseDate ?? null) : null,
           photoUrl,
         }
       })
+      const studioBuilds: StudioBuild[] = entries.docs.map((e) => ({
+        id: e.id,
+        name: e.childName,
+        age: e.age,
+        girl: e.diplomaTitle === 'mala',
+        title: e.buildTitle ?? '',
+        kit: e.kit && typeof e.kit === 'object' ? (e.kit.title ?? '') : '',
+        medal: e.medal ?? null,
+        month: monthKey(e.winnerMonth),
+        photoUrl: typeof e.photo === 'object' ? ((e.photo as BuildPhoto | null)?.url ?? null) : null,
+      }))
       const handle = settings.instagramHandle?.replace(/^@/, '').trim() || null
-      return <Studio kits={studioKits} handle={handle} saved={(saved.texts ?? {}) as Record<string, unknown>} />
+      return <Studio kits={studioKits} builds={studioBuilds} today={now()} handle={handle} saved={(saved.texts ?? {}) as Record<string, unknown>} />
     })()
   )
 

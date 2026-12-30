@@ -22,7 +22,6 @@ import {
   logoLetter,
   NAVY,
   NAVY2,
-  nextId,
   ORANGE,
   PAPER,
   para,
@@ -37,86 +36,12 @@ import {
   THEMES,
   YELLOW,
   type Eyes,
-  type Measure,
   type Mouth,
 } from './art'
+import { MORE } from './more'
+import { ageText, footer, kitField, photo, pickKit, POST, priceText, TAGS, TALL, theme, type Ctx, type Template } from './shared'
 
-export type Kit = {
-  id: number
-  title: string
-  price: number | null
-  stockRemaining: number | null
-  stockTotal: number | null
-  ageMin: number | null
-  ageMax: number | null
-  buildTimeMinutes: number | null
-  shortDescription: string
-  photo: string | null // data URL
-}
-
-export type FieldDef = {
-  key: string
-  label: string
-  type: 'text' | 'textarea' | 'kit' | 'theme' | 'select'
-  default: string
-  options?: { value: string; label: string }[]
-  help?: string
-}
-
-export type Ctx = {
-  v: Record<string, string>
-  kits: Kit[]
-  handle: string | null
-  measure: Measure
-  /** A site illustration, pre-rendered: box-open, box-closed, gear, bulb, rocket, catapult, marble, wrench, bolt, nut, spring, peg, box-<0..20> */
-  illus: (name: string, x: number, y: number, w: number, h: number, rotate?: number) => string
-}
-
-export type Template = {
-  id: string
-  group: 'post' | 'carousel' | 'story' | 'reel' | 'highlight'
-  name: string
-  w: number
-  h: number
-  fields: FieldDef[]
-  caption: string
-  /** Still images: one SVG body, or several for a carousel / set. */
-  render?: (c: Ctx) => string | string[]
-  /** Reels: the frame at time t (seconds). */
-  frame?: (c: Ctx, t: number) => string
-  duration?: number
-  /** Exported without a background (to lay over your own video). */
-  transparent?: boolean
-}
-
-const POST = { w: 1080, h: 1350 }
-const TALL = { w: 1080, h: 1920 }
-const theme = (key = 'theme', def = 'navy'): FieldDef => ({ key, label: 'Colour / Боја', type: 'theme', default: def, options: THEME_OPTIONS })
-const kitField: FieldDef = { key: 'kit', label: 'Box / Кутија', type: 'kit', default: '' }
-const TAGS = '#sklopi #склопи #дрвенииграчки #STEM #играчкизадеца #градење #DIY #македонија'
-
-const pickKit = (c: Ctx) => c.kits.find((k) => String(k.id) === c.v.kit) ?? c.kits[0] ?? null
-const priceText = (k: Kit | null) => (k && typeof k.price === 'number' ? `${new Intl.NumberFormat('mk-MK').format(k.price)} ден.` : 'Цена наскоро')
-const ageText = (k: Kit | null) => (k?.ageMin && k?.ageMax ? `${k.ageMin}–${k.ageMax} год.` : '6–12 год.')
-
-/** Kit photo in a rounded frame (or the box drawing when there is no photo). */
-function photo(c: Ctx, k: Kit | null, x: number, y: number, w: number, h: number, rotate = 0) {
-  const id = nextId('ph')
-  const inner = k?.photo
-    ? `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="40"/></clipPath></defs>
-       <rect x="${x + 16}" y="${y + 16}" width="${w}" height="${h}" rx="40" fill="${NAVY}"/>
-       <image href="${k.photo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>
-       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="none" stroke="${NAVY}" stroke-width="10"/>`
-    : `${card(x, y, w, h, PAPER, { r: 40, stroke: 10 })}${c.illus('box-open', x + w * 0.18, y + h * 0.12, w * 0.64, h * 0.76)}`
-  return rotate ? `<g transform="rotate(${rotate} ${x + w / 2} ${y + h / 2})">${inner}</g>` : inner
-}
-
-/** Logo bottom-left and the Instagram handle bottom-right. */
-function footer(c: Ctx, w: number, h: number, bgColor: string) {
-  const ink = inkOn(bgColor)
-  const handle = c.handle ? text(`@${c.handle}`, { x: w - 70, y: h - 72, size: 40, anchor: 'end', font: 'body', weight: 700, fill: ink }) : ''
-  return `${logo(70, h - 130, 230, ink)}${handle}`
-}
+export type { Build, Ctx, Kit, Template } from './shared'
 
 /* ---------- POSTS --------------------------------------------------------------------------- */
 
@@ -862,7 +787,7 @@ const highlights: Template[] = [
   },
 ]
 
-export const TEMPLATES: Template[] = [...posts, ...carousels, ...stories, ...reels, ...highlights]
+export const TEMPLATES: Template[] = [...posts, ...carousels, ...stories, ...reels, ...MORE, ...highlights]
 export const HIGHLIGHT_NAMES = highlightIcons.map(([n]) => n)
 
 export const GROUP_LABELS: Record<Template['group'], string> = {

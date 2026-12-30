@@ -7,9 +7,10 @@ import { createRoot } from 'react-dom/client'
 import { Bolt, Box, Bulb, Catapult, Gear, Marble, Nut, Peg, Rocket, Spring, Wrench } from '@/components/illustrations/shapes'
 
 import { canMakeVideo, downloadMp4, downloadPngs, loadFonts, measure, svgDoc } from './render'
-import { DEFAULT_BIO, GROUP_LABELS, HASHTAGS, HIGHLIGHT_NAMES, TEMPLATES, type Ctx, type Kit, type Template } from './templates'
+import { DEFAULT_BIO, GROUP_LABELS, HASHTAGS, HIGHLIGHT_NAMES, TEMPLATES, type Build, type Ctx, type Kit, type Template } from './templates'
 
 export type StudioKit = Omit<Kit, 'photo'> & { photoUrl: string | null }
+export type StudioBuild = Omit<Build, 'photo'> & { photoUrl: string | null }
 
 type Saved = {
   values?: Record<string, Record<string, string>>
@@ -69,13 +70,33 @@ async function copyText(text: string) {
   }
 }
 
+/** Loads a picture into the page as a data URL, because an SVG drawn as an image cannot fetch one. */
+async function withPhoto<T extends { photoUrl: string | null }>(item: T): Promise<T & { photo: string | null }> {
+  if (!item.photoUrl) return { ...item, photo: null }
+  try {
+    const res = await fetch(item.photoUrl, { credentials: 'include' })
+    if (!res.ok) return { ...item, photo: null }
+    const blob = await res.blob()
+    const photo = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader()
+      r.onload = () => resolve(String(r.result))
+      r.onerror = reject
+      r.readAsDataURL(blob)
+    })
+    return { ...item, photo }
+  } catch {
+    return { ...item, photo: null }
+  }
+}
+
 /* ---------- the studio ------------------------------------------------------------------------- */
 
-export function Studio({ kits: rawKits, handle, saved: initial }: { kits: StudioKit[]; handle: string | null; saved: Saved }) {
+export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved: initial }: { kits: StudioKit[]; builds: StudioBuild[]; today: number; handle: string | null; saved: Saved }) {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [illustrations, setIllustrations] = useState<Record<string, string>>({})
   const [kits, setKits] = useState<Kit[]>(rawKits.map((k) => ({ ...k, photo: null })))
+  const [builds, setBuilds] = useState<Build[]>(rawBuilds.map((b) => ({ ...b, photo: null })))
   const [selected, setSelected] = useState<string>(TEMPLATES[0].id)
   const [saved, setSaved] = useState<Saved>(initial ?? {})
   const [dirty, setDirty] = useState(false)
@@ -92,26 +113,11 @@ export function Studio({ kits: rawKits, handle, saved: initial }: { kits: Studio
       try {
         await loadFonts()
         const built = buildIllustrations()
-        const withPhotos = await Promise.all(
-          rawKits.map(async (k) => {
-            if (!k.photoUrl) return { ...k, photo: null }
-            try {
-              const blob = await (await fetch(k.photoUrl, { credentials: 'include' })).blob()
-              const photo = await new Promise<string>((res, rej) => {
-                const r = new FileReader()
-                r.onload = () => res(String(r.result))
-                r.onerror = rej
-                r.readAsDataURL(blob)
-              })
-              return { ...k, photo }
-            } catch {
-              return { ...k, photo: null }
-            }
-          }),
-        )
+        const [withPhotos, buildPhotos] = await Promise.all([Promise.all(rawKits.map(withPhoto)), Promise.all(rawBuilds.map(withPhoto))])
         if (!live) return
         setIllustrations(built)
         setKits(withPhotos)
+        setBuilds(buildPhotos)
         setReady(true)
       } catch (e) {
         if (live) setError(`Could not load the studio: ${(e as Error).message}`)
@@ -120,7 +126,7 @@ export function Studio({ kits: rawKits, handle, saved: initial }: { kits: Studio
     return () => {
       live = false
     }
-  }, [rawKits])
+  }, [rawKits, rawBuilds])
 
   const isProfile = selected === 'profile'
   const tpl = TEMPLATES.find((t) => t.id === selected) ?? TEMPLATES[0]
@@ -135,6 +141,8 @@ export function Studio({ kits: rawKits, handle, saved: initial }: { kits: Studio
     (v: Record<string, string>): Ctx => ({
       v,
       kits,
+      builds,
+      today,
       handle,
       measure,
       illus: (name, x, y, w, h, rotate = 0) => {
@@ -144,7 +152,7 @@ export function Studio({ kits: rawKits, handle, saved: initial }: { kits: Studio
         return rotate ? `<g transform="rotate(${rotate} ${x + w / 2} ${y + h / 2})">${placed}</g>` : placed
       },
     }),
-    [kits, handle, illustrations],
+    [kits, builds, today, handle, illustrations],
   )
 
   const bodies = useMemo<string[]>(() => {
@@ -387,6 +395,21 @@ export function Studio({ kits: rawKits, handle, saved: initial }: { kits: Studio
                       </option>
                     ))}
                   </select>
+                ) : f.type === 'build' ? (
+                  builds.length ? (
+                    <select style={input} value={values[f.key]} onChange={(e) => setValue(f.key, e.target.value)}>
+                      <option value="">Newest / Најнова</option>
+                      {builds.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}, {b.age}
+                          {b.title || b.kit ? ` · ${b.title || b.kit}` : ''}
+                          {b.month ? ` · 🏆 ${b.month}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span style={{ display: 'block', fontSize: 13 }}>No builds with consent for Instagram yet. / Сè уште нема градби со согласност за Instagram.</span>
+                  )
                 ) : f.type === 'theme' || f.type === 'select' ? (
                   <select style={input} value={values[f.key]} onChange={(e) => setValue(f.key, e.target.value)}>
                     {f.options?.map((o) => (
