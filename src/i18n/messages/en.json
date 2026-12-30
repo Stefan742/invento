@@ -211,7 +211,13 @@
     "download": "Download the diploma",
     "open": "Open it",
     "hall": "To the Hall of Fame",
-    "print": "A4 size, ready to print."
+    "print": "A4 size, ready to print.",
+    "share": {
+      "title": "Show it off on Instagram or Viber!",
+      "button": "Share",
+      "save": "Download the picture",
+      "alt": "A picture of the diploma, ready to share"
+    }
   },
   "faq": {
     "title": "QUESTIONS",

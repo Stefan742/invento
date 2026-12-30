@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 
 import { Bolt, Box, Bulb, Catapult, Gear, Marble, Nut, Peg, Rocket, Spring, Wrench } from '@/components/illustrations/shapes'
 
-import { canMakeVideo, downloadMp4, downloadPngs, loadFonts, measure, svgDoc } from './render'
+import { canMakeVideo, downloadMp4, downloadPngs, downloadSheet, loadFonts, measure, svgDoc } from './render'
 import { DEFAULT_BIO, GROUP_LABELS, HASHTAGS, HIGHLIGHT_NAMES, TEMPLATES, type Build, type Ctx, type Kit, type Template } from './templates'
 
 export type StudioKit = Omit<Kit, 'photo'> & { photoUrl: string | null }
@@ -91,7 +91,7 @@ async function withPhoto<T extends { photoUrl: string | null }>(item: T): Promis
 
 /* ---------- the studio ------------------------------------------------------------------------- */
 
-export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved: initial }: { kits: StudioKit[]; builds: StudioBuild[]; today: number; handle: string | null; saved: Saved }) {
+export function Studio({ kits: rawKits, builds: rawBuilds, today, site, handle, saved: initial }: { kits: StudioKit[]; builds: StudioBuild[]; today: number; site: string; handle: string | null; saved: Saved }) {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [illustrations, setIllustrations] = useState<Record<string, string>>({})
@@ -143,6 +143,7 @@ export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved:
       kits,
       builds,
       today,
+      site,
       handle,
       measure,
       illus: (name, x, y, w, h, rotate = 0) => {
@@ -152,7 +153,7 @@ export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved:
         return rotate ? `<g transform="rotate(${rotate} ${x + w / 2} ${y + h / 2})">${placed}</g>` : placed
       },
     }),
-    [kits, builds, today, handle, illustrations],
+    [kits, builds, today, site, handle, illustrations],
   )
 
   const bodies = useMemo<string[]>(() => {
@@ -250,6 +251,19 @@ export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved:
     }
     setBusy('')
   }
+  const downloadA4 = async () => {
+    if (!tpl.mm) return
+    setBusy('pdf')
+    setStatus('')
+    try {
+      await downloadSheet(bodies[0], tpl.w, tpl.h, tpl.mm, tpl.id)
+      setStatus('PDF downloaded. / PDF е преземен.')
+    } catch (e) {
+      setStatus(`Download failed: ${(e as Error).message}`)
+    }
+    setBusy('')
+  }
+  const note = tpl.note?.(ctx(values))
   const downloadCover = async () => {
     if (!tpl.frame || !tpl.duration) return
     setBusy('png')
@@ -379,6 +393,7 @@ export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved:
             <h2 style={{ marginTop: 0 }}>{tpl.name}</h2>
             <p style={{ fontSize: 13, opacity: 0.7, marginTop: '-0.5rem' }}>
               {tpl.w}×{tpl.h}
+              {tpl.mm ? ` · ${tpl.mm} × ${Math.round((tpl.mm * tpl.h) / tpl.w)} mm` : ''}
               {tpl.duration ? ` · ${tpl.duration} s` : ''}
               {tpl.transparent ? ' · transparent / провидно' : ''}
             </p>
@@ -432,7 +447,18 @@ export function Studio({ kits: rawKits, builds: rawBuilds, today, handle, saved:
               </label>
             ) : null}
 
+            {note ? (
+              <p role="note" style={{ margin: '0 0 0.85rem', padding: '0.6rem 0.75rem', borderRadius: 6, fontSize: 13, overflowWrap: 'anywhere', border: `1px solid ${note.warn ? 'var(--theme-warning-500, #d97706)' : 'var(--theme-elevation-150)'}`, background: note.warn ? 'var(--theme-warning-100, #fff4e0)' : 'transparent' }}>
+                {note.warn ? '⚠️ ' : ''}
+                {note.text}
+              </p>
+            ) : null}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+              {tpl.mm ? (
+                <button type="button" className="btn btn--style-primary btn--size-medium" style={btn()} disabled={!ready || !!busy} onClick={downloadA4}>
+                  A4 PDF for printing / PDF за печат
+                </button>
+              ) : null}
               {tpl.duration ? (
                 <>
                   <button type="button" className="btn btn--style-primary btn--size-medium" style={btn()} disabled={!ready || !!busy} onClick={downloadVideo}>

@@ -6,6 +6,7 @@ declare module 'fontkit' {
     unitsPerEm: number
     hasGlyphForCodePoint(codePoint: number): boolean
     layout(text: string): GlyphRun
+    getVariation(axes: Record<string, number>): Font
   }
   export function create(buffer: Uint8Array): Font
 }

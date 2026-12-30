@@ -95,6 +95,7 @@ test('from sending to diploma, with nothing private shown on the way', async ({ 
     for (const path of [`build-photos%2F${sneaky}`, `build-photos%5C${sneaky}`, sneaky])
       expect((await anon.get(`/api/media/file/${path}`)).ok(), path).toBeFalsy()
   expect((await anon.get(`/api/diploma/${entry.diplomaToken}`)).status()).toBe(404)
+  expect((await anon.get(`/api/diploma/${entry.diplomaToken}/picture`)).status()).toBe(404)
   expect(await (await anon.get('/mk/hall-of-fame')).text()).not.toContain('Тестко')
 
   // The saved photo has no hidden data.
@@ -123,11 +124,19 @@ test('from sending to diploma, with nothing private shown on the way', async ({ 
   expect(pdf.headers()['content-type']).toBe('application/pdf')
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')
   expect((await anon.get(`/api/diploma/${'A'.repeat(32)}`)).status()).toBe(404)
+  // The picture to share: shown on the page, and offered as a download where the browser cannot share.
+  const share = page.getByRole('region', { name: 'Пофалете се на Instagram или Viber!' })
+  await expect(share.getByRole('img')).toBeVisible()
+  const picture = await anon.get(`/api/diploma/${entry.diplomaToken}/picture`)
+  const shown = await sharp(await picture.body()).metadata()
+  expect([picture.headers()['content-type'], shown.width, shown.height]).toEqual(['image/png', 1080, 1920])
+  await expect(share.getByRole('link')).toHaveAttribute('download', 'sklopi-diploma.png')
 
   // Taken down: everything closes again. Deleted: the files are gone.
   expect((await patch({ status: 'rejected' })).ok()).toBeTruthy()
   expect([403, 404]).toContain((await anon.get(photoUrl)).status())
   expect((await anon.get(`/api/diploma/${entry.diplomaToken}`)).status()).toBe(404)
+  expect((await anon.get(`/api/diploma/${entry.diplomaToken}/picture`)).status()).toBe(404)
   expect((await request.delete(`/api/build-entries/${entry.id}`, { headers: auth })).ok()).toBeTruthy()
   expect((await request.get(`/api/build-photos/${photo.id}`, { headers: auth })).status()).toBe(404)
   await anon.dispose()

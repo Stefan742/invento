@@ -49,6 +49,7 @@
     "next-intl": "^4.16.2",
     "payload": "3.94.2",
     "pdfkit": "0.21.0",
+    "qrcode-generator": "2.0.4",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "react-hook-form": "^7.92.0",

@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 
 import { MedalIcon } from '@/components/brand/MedalIcon'
 import { SklopiHead } from '@/components/brand/SklopiLogo'
+import { ShareDiploma } from '@/components/hall/ShareDiploma'
 import { Section } from '@/components/sections/Section'
 import { buttonClass, ButtonLink } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
@@ -49,6 +50,7 @@ export default async function DiplomaPage({ params }: Props) {
             </a>
           </div>
           <p className="mt-4 text-sm font-medium">{t('print')}</p>
+          <ShareDiploma src={`${pdf}/picture`} />
           <ButtonLink href="/hall-of-fame" variant="outline" className="mt-10">
             {t('hall')}
           </ButtonLink>

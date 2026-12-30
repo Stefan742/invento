@@ -11,7 +11,7 @@ const build: Build = { id: 7, name: 'Марко', age: 8, girl: false, title: '�
 function draw(id: string, v: Record<string, string> = {}, over: Partial<Ctx> = {}, t = 0) {
   const tpl = TEMPLATES.find((x) => x.id === id)!
   const values = Object.fromEntries(tpl.fields.map((f) => [f.key, v[f.key] ?? f.default]))
-  const c: Ctx = { v: values, kits: [kit], builds: [build], today, handle: 'sklopi.mk', measure: (s, font) => s.length * Number(/(\d+)px/.exec(font)![1]) * 0.45, illus: (n) => `<g data-n="${n}"/>`, ...over }
+  const c: Ctx = { v: values, kits: [kit], builds: [build], today, handle: 'sklopi.mk', site: 'https://sklopi.mk', measure: (s, font) => s.length * Number(/(\d+)px/.exec(font)![1]) * 0.45, illus: (n) => `<g data-n="${n}"/>`, ...over }
   const out = tpl.frame ? tpl.frame(c, t) : tpl.render!(c)
   return ([] as string[]).concat(out).join('')
 }

@@ -39,6 +39,7 @@ import {
   type Mouth,
 } from './art'
 import { MORE } from './more'
+import { PRINT } from './print'
 import { ageText, footer, kitField, photo, pickKit, POST, priceText, TAGS, TALL, theme, type Ctx, type Template } from './shared'
 
 export type { Build, Ctx, Kit, Template } from './shared'
@@ -787,7 +788,7 @@ const highlights: Template[] = [
   },
 ]
 
-export const TEMPLATES: Template[] = [...posts, ...carousels, ...stories, ...reels, ...MORE, ...highlights]
+export const TEMPLATES: Template[] = [...posts, ...carousels, ...stories, ...reels, ...MORE, ...highlights, ...PRINT]
 export const HIGHLIGHT_NAMES = highlightIcons.map(([n]) => n)
 
 export const GROUP_LABELS: Record<Template['group'], string> = {
@@ -796,6 +797,7 @@ export const GROUP_LABELS: Record<Template['group'], string> = {
   story: 'Stories / Приказни',
   reel: 'Reels',
   highlight: 'Highlights',
+  print: 'Print, for the box / За печат',
 }
 
 export const DEFAULT_BIO = `🧩 Дрвени комплети за градење

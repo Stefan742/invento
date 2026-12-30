@@ -47,6 +47,8 @@ export type Ctx = {
   /** The day it is today, as a time in ms. */
   today: number
   handle: string | null
+  /** The site's own address, without a slash at the end. */
+  site: string
   measure: Measure
   /** A site illustration, pre-rendered: box-open, box-closed, gear, bulb, rocket, catapult, marble, wrench, bolt, nut, spring, peg, box-<0..20> */
   illus: (name: string, x: number, y: number, w: number, h: number, rotate?: number) => string
@@ -54,7 +56,7 @@ export type Ctx = {
 
 export type Template = {
   id: string
-  group: 'post' | 'carousel' | 'story' | 'reel' | 'highlight'
+  group: 'post' | 'carousel' | 'story' | 'reel' | 'highlight' | 'print'
   name: string
   w: number
   h: number
@@ -65,6 +67,10 @@ export type Template = {
   /** Reels: the frame at time t (seconds). */
   frame?: (c: Ctx, t: number) => string
   duration?: number
+  /** For print: the real width in millimetres. Adds the A4 PDF. */
+  mm?: number
+  /** A remark shown above the download buttons. */
+  note?: (c: Ctx) => { warn: boolean; text: string }
   /** Exported without a background (to lay over your own video). */
   transparent?: boolean
 }

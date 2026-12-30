@@ -1,9 +1,6 @@
 import 'server-only'
 
-import { readFileSync } from 'fs'
-import path from 'path'
-
-import { create, type Font } from 'fontkit'
+import type { Font } from 'fontkit'
 import PDFDocument from 'pdfkit'
 
 import { glyphs, NAVY, ORANGE, PAPER, robotHead, WORDMARK, type Part } from '@/components/brand/logo-art'
@@ -13,56 +10,17 @@ import { gearPath } from '@/components/illustrations/shapes'
 import type { Locale } from './confirm'
 import { formatDate } from './format'
 import { DIPLOMA_TITLE_LABELS, MEDAL_LABELS, monthKey, monthLabel, type DiplomaTitle, type Medal } from './hall'
+import { getFonts, placeGlyphs, width } from './outline-text'
 
 const YELLOW = '#FFD166'
 const TEAL = '#00B4DB'
-
-/* ---------- text: drawn as outlines from the site's own fonts (no fonts needed on the server) ------- */
-
-const load = (name: string) => create(readFileSync(path.join(process.cwd(), 'public', 'studio', 'fonts', `${name}.woff2`)))
-let fonts: { display: Font[]; body: Font[] } | null = null
-function getFonts() {
-  fonts ??= {
-    display: [load('fira-800-cyrillic'), load('fira-800-latin'), load('fira-800-latin-ext')],
-    body: [load('onest-500-cyrillic'), load('onest-500-latin'), load('onest-500-latin-ext')],
-  }
-  return fonts
-}
-
-type Run = { font: Font; text: string }
-
-/** Splits text by which font file has each letter. Letters none has lose their accent, or are left out. */
-function runs(text: string, chain: Font[]): Run[] {
-  const out: Run[] = []
-  const put = (ch: string) => {
-    const font = chain.find((f) => f.hasGlyphForCodePoint(ch.codePointAt(0)!))
-    if (!font) return false
-    const last = out[out.length - 1]
-    if (last?.font === font) last.text += ch
-    else out.push({ font, text: ch })
-    return true
-  }
-  for (const ch of text.normalize('NFC')) if (!put(ch)) put(ch.normalize('NFD')[0])
-  return out
-}
-
-const width = (text: string, chain: Font[], size: number) =>
-  runs(text, chain).reduce((w, r) => w + (r.font.layout(r.text).advanceWidth * size) / r.font.unitsPerEm, 0)
 
 type Doc = InstanceType<typeof PDFDocument>
 
 /** Centred on x; y is the baseline. */
 function centred(doc: Doc, text: string, chain: Font[], size: number, x: number, y: number, color: string) {
-  let pen = x - width(text, chain, size) / 2
-  for (const r of runs(text, chain)) {
-    const k = size / r.font.unitsPerEm
-    const { glyphs: gs, positions } = r.font.layout(r.text)
-    gs.forEach((g, i) => {
-      const d = g.path.toSVG()
-      if (d) doc.save().transform(k, 0, 0, -k, pen + positions[i].xOffset * k, y - positions[i].yOffset * k).path(d).fill(color).restore()
-      pen += positions[i].xAdvance * k
-    })
-  }
+  for (const g of placeGlyphs(text, chain, size, x - width(text, chain, size) / 2, y))
+    doc.save().transform(g.k, 0, 0, -g.k, g.x, g.y).path(g.d).fill(color).restore()
 }
 
 function fit(text: string, chain: Font[], max: number, limit: number) {

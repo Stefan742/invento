@@ -103,6 +103,11 @@ All copy below is a **draft** written for you to approve or rewrite. It makes no
 - [ ] New builds arrive in Admin → Hall of Fame with the status Waiting. The site does not notify you yet (same open question as for orders), so look there regularly.
 - [ ] Until it is checked you can close the form: Admin → Site settings → Hall of Fame.
 
+## Ticket for the box
+
+- [ ] **Print only after you have your own domain:** Admin → Instagram studio → "Билет за диплома". Download the A4 PDF again then; the code follows the site's address.
+- [ ] Print one sheet, cut one ticket and scan it with two phones before ordering many. Paper of 250–300 g feels like a real ticket.
+
 ## Brand assets
 
 - [ ] Drop the real logo, brand image, packaging and kit photos into `brand/` (see `ASSETS_NEEDED.md`).

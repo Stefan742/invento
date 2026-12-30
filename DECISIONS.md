@@ -260,6 +260,14 @@ Full review in `docs/QA_REPORT.md`.
 - The countdown uses the box's release date, in whole days in Macedonia, as of the day the video is made.
 - Macedonian month names are written out: some browsers do not know mk-MK and answered in English.
 
+### Share picture and box ticket (2026-12-30)
+
+- **The printed A4 diploma is unchanged.** Pictures use a second, bolder card made from its elements (`components/brand/share-art.ts`), chosen by the owner. It is drawn once and used by the studio story and the share picture.
+- **Share picture:** `/api/diploma/<token>/picture`, a 1080×1920 PNG with first name, title and medal only (no photo, age or contact). Made on request, private by the same link as the PDF, and gone when the entry is no longer approved. The server has no fonts, so text is written as outlines (`lib/outline-text.ts`, shared with the PDF).
+- **The parent shares it, never the site:** the button opens the phone's own share menu; browsers that cannot share pictures download it. The file is fetched before the tap, because phones only open the menu right after one.
+- **Box ticket in the studio ("Print, for the box"):** 138 × 65 mm, six on an A4 PDF with cutting marks. White edge on purpose: no bleed needed. The PDF is written by hand (one JPEG at 600 dpi used six times), so no PDF library in the browser.
+- **The QR code follows the site's address** (`NEXT_PUBLIC_SITE_URL`), and the studio warns against printing while that is a test address. `qrcode-generator` 2.0.4 (MIT, no dependencies).
+
 ## Kraft box and a calmer phone hero (2026-12-11)
 
 - **Box redrawn from the owner's design:** kraft cardboard walls and flaps, orange tape, Склопи printed subtly on the side (darker kraft outline, like a stamp) instead of the gear. Only colours and the side print changed: `BOX` geometry, `flapShapes` and every animation are untouched (checked frame by frame: preloader, hand-off, scroll open, dive).

@@ -4,10 +4,11 @@
  */
 import { partsToSvg } from '@/components/brand/logo-art'
 import { MEDAL_BOX, medalParts } from '@/components/brand/medal-art'
-import { MEDAL_LABELS, monthKey, type Medal } from '@/lib/hall'
+import { shareCard, type Pen } from '@/components/brand/share-art'
+import { monthKey, type Medal } from '@/lib/hall'
 
 import {
-  accentOn, backOut, bg, card, clamp01, easeInOut, easeOut, fitSize, inkOn, logo, NAVY, nextId, ORANGE, PAPER,
+  accentOn, backOut, bg, card, clamp01, DISPLAY, easeInOut, easeOut, fitSize, inkOn, logo, NAVY, nextId, ORANGE, PAPER,
   para, pill, prog, robot, sparkle, starPoints, TEAL, text, THEMES, YELLOW,
 } from './art'
 import { ball, ballAt, CAR, car, carPanel, carWheel, CATAPULT, catapult, catArm, catBase, catSupport, crossPiece, dowel } from './kit-art'
@@ -340,21 +341,13 @@ const storyDiploma: Template = {
     const b = THEMES[c.v.theme] ?? ORANGE
     const ink = inkOn(b)
     const q = pickBuild(c)
-    const name = up(q?.name ?? 'Име')
-    const [x, y, w, h] = [110, 560, 860, 760]
-    const title = q?.girl ? 'МАЛА ИНЖЕНЕРКА' : 'МАЛ ИНЖЕНЕР'
-    const sheet = `<g transform="rotate(-3 540 940)"><rect x="${x + 20}" y="${y + 20}" width="${w}" height="${h}" rx="36" fill="${NAVY}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="36" fill="${PAPER}" stroke="${NAVY}" stroke-width="12"/><rect x="${x + 34}" y="${y + 34}" width="${w - 68}" height="${h - 68}" rx="22" fill="none" stroke="${TEAL}" stroke-width="7" stroke-dasharray="2 20" stroke-linecap="round"/>
-      ${logo(540 - 130, y + 74, 260, NAVY)}
-      ${text('ДИПЛОМА', { x: 540, y: y + 270, size: 122, anchor: 'middle' })}
-      ${text(name, { x: 540, y: y + 432, size: fitSize(name, 700, 170, c.measure), anchor: 'middle' })}
-      <path d="M260 ${y + 468} H820" stroke="${ORANGE}" stroke-width="10" stroke-linecap="round"/>
-      ${text(q ? `${q.age} години` : 'возраст', { x: 540, y: y + 540, size: 50, anchor: 'middle', font: 'body', weight: 700 })}
-      ${pill(title, 540, y + 636, { measure: c.measure, size: 58, fill: YELLOW })}</g>`
-    const extra = q?.medal
-      ? `${medal(q.medal, 890, 1300, 300, 10)}${pill(up(MEDAL_LABELS[q.medal].mk), 420, 1410, { measure: c.measure, size: 56, fill: TEAL, rotate: 2 })}`
-      : robot({ cx: 880, cy: 1330, w: 250, eyes: 'happy', mouth: 'smile', tilt: 8 })
-    const cta = para(c.v.cta, { x: 540, y: 1590, size: 52, anchor: 'middle', font: 'body', weight: 700, fill: ink, maxWidth: 900, measure: c.measure, maxLines: 3 })
-    return `${bg(1080, 1920, b)}${text(c.v.title, { x: 540, y: 400, size: fitSize(c.v.title, 940, 190, c.measure), anchor: 'middle', fill: accentOn(b) })}${sparkle(130, 500, 36, YELLOW)}${sparkle(960, 520, 28, PAPER)}${sheet}${extra}${cta.svg}`
+    const pen: Pen = {
+      text: (t, o) => text(t, { ...o, anchor: 'middle' }),
+      width: (t, size) => c.measure(t, `800 ${size}px ${DISPLAY}`),
+    }
+    const card = shareCard(pen, { locale: 'mk', name: q?.name ?? 'Име', title: q?.girl ? 'mala' : 'mal', medal: q?.medal ?? null, winner: Boolean(q?.month) })
+    const cta = para(c.v.cta, { x: 540, y: 1640, size: 50, anchor: 'middle', font: 'body', weight: 700, fill: ink, maxWidth: 900, measure: c.measure, maxLines: 3 })
+    return `${bg(1080, 1920, b)}${text(c.v.title, { x: 540, y: 400, size: fitSize(c.v.title, 940, 190, c.measure), anchor: 'middle', fill: accentOn(b) })}${sparkle(130, 500, 36, YELLOW)}${sparkle(960, 520, 28, PAPER)}<g transform="translate(110 520) rotate(-3 430 480)">${card}</g>${cta.svg}`
   },
 }
 

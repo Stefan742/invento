@@ -4,6 +4,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { isAdminUser } from '@/access'
 import { monthKey } from '@/lib/hall'
+import { siteUrl } from '@/lib/seo'
 import type { BuildPhoto, Media } from '@/payload-types'
 
 import { Studio, type StudioBuild, type StudioKit } from './Studio'
@@ -77,7 +78,7 @@ export async function StudioView({ initPageResult, params, searchParams }: Admin
         photoUrl: typeof e.photo === 'object' ? ((e.photo as BuildPhoto | null)?.url ?? null) : null,
       }))
       const handle = settings.instagramHandle?.replace(/^@/, '').trim() || null
-      return <Studio kits={studioKits} builds={studioBuilds} today={now()} handle={handle} saved={(saved.texts ?? {}) as Record<string, unknown>} />
+      return <Studio kits={studioKits} builds={studioBuilds} today={now()} site={siteUrl()} handle={handle} saved={(saved.texts ?? {}) as Record<string, unknown>} />
     })()
   )
 
